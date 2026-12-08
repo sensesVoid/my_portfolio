@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gerald-aton.vercel.app/sitemap-index.xml

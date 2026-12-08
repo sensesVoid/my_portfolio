@@ -1,0 +1,36 @@
+# .github/workflows/sync-github.yml
+name: Sync GitHub snapshot
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run sync:github
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: npm run generate:prompts
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add src/data/github-snapshot.json src/generated/prompts
+          git diff --staged --quiet || git commit -m "chore: refresh github snapshot"
+          git push
+
+# The push triggers the Vercel deploy, so the static repo browser stays fresh.
+# If the snapshot changes repo descriptions, also run `npx wrangler deploy`
+# so the Worker's generated prompt picks up the new text — or add a Cloudflare deploy step
+# with a `CLOUDFLARE_API_TOKEN` secret.
