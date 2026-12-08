@@ -1,17 +1,32 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { loadMessages, saveMessages, type ChatMessage } from "./session";
 import type { ChatMode } from "./sections";
 import { createSseParser, type SseEvent } from "./sse";
 
-export type ChatMessage = { role: "user" | "assistant"; content: string; view?: string };
+export type { ChatMessage };
 
-export function useChat({ mode, apiUrl }: { mode: ChatMode; apiUrl: string }) {
+export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
+  mode: ChatMode;
+  apiUrl: string;
+  storageKey?: string;
+}) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [view, setView] = useState<string | null>(null);
+  const [hydrated, setHydrated] = useState(false);
   const [status, setStatus] = useState<"idle" | "streaming" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    setMessages(loadMessages(storageKey));
+    setHydrated(true);
+  }, [storageKey]);
+
+  useEffect(() => {
+    if (hydrated) saveMessages(storageKey, messages);
+  }, [hydrated, messages, storageKey]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -100,7 +115,6 @@ export function useChat({ mode, apiUrl }: { mode: ChatMode; apiUrl: string }) {
 
   function reset() {
     abortRef.current?.abort();
-    setMessages([]);
     setView(null);
     setStatus("idle");
     setError(null);
