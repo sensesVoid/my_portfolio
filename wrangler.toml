@@ -1,13 +1,15 @@
 name = "gerald-aton-portfolio-chatbot"
 main = "src/worker/chat.ts"
-compatibility_date = "2024-11-01"
+compatibility_date = "2025-01-01"
 compatibility_flags = ["nodejs_compat"]
 
 [ai]
 binding = "AI"
 
 [vars]
-PORTFOLIO_CONTEXT = "Gerald B. Aton — Trust & Safety consultant, 8 years content moderation/QA/US support. Built SQAC (portable LLM memory), Pyralis (sub-1B LLM), Wizky CLI (Rust + llama.cpp). Available for consulting: T&S foundations, Support Ops & QA, AI Automation, Fractional QA Lead."
+ALLOWED_ORIGINS = "https://gerald-aton.vercel.app"
+PRIMARY_MODEL = "@cf/openai/gpt-oss-120b"
+FALLBACK_MODEL = "@cf/zai-org/glm-4.7-flash"
 
 [[kv_namespaces]]
 binding = "CHAT_HISTORY"
