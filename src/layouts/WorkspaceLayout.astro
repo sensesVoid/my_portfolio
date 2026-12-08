@@ -1,0 +1,32 @@
+---
+// src/layouts/WorkspaceLayout.astro
+import "../styles/global.css";
+import SEO from "@/components/SEO.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  url?: string;
+  jsonLd?: Record<string, unknown>;
+}
+const { title, description, url, jsonLd } = Astro.props;
+---
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+    <meta name="generator" content={Astro.generator} />
+    <SEO title={title} description={description} url={url} jsonLd={jsonLd} />
+  </head>
+  <body class="bg-brand-bg text-brand-text">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-brand-accent focus:px-4 focus:py-2 focus:text-brand-bg">
+      Skip to content
+    </a>
+    <main id="main-content">
+      <slot />
+    </main>
+  </body>
+</html>

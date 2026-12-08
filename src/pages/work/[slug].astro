@@ -1,0 +1,18 @@
+---
+import { getCollection } from "astro:content";
+import WorkspaceLayout from "@/layouts/WorkspaceLayout.astro";
+
+export async function getStaticPaths() {
+  const projects = await getCollection("projects");
+  return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+const { project } = Astro.props;
+const { Content } = await project.render();
+---
+<WorkspaceLayout title={project.data.title} description={project.data.description}>
+  <article class="mx-auto max-w-3xl px-6 py-10">
+    <h1 class="font-serif text-4xl">{project.data.title}</h1>
+    <p class="mt-3 text-brand-muted">{project.data.description}</p>
+    <div class="mt-8"><Content /></div>
+  </article>
+</WorkspaceLayout>

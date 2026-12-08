@@ -1,0 +1,15 @@
+---
+import WorkspaceLayout from "@/layouts/WorkspaceLayout.astro";
+import { Workspace } from "@/components/workspace/Workspace";
+import snapshot from "@/data/github-snapshot.json";
+import { CURATED_REPOS } from "@/data/profile";
+import { mergeRepos, type RepoSnapshot } from "@/lib/repos";
+
+const repos = mergeRepos(snapshot as RepoSnapshot[], CURATED_REPOS);
+---
+<WorkspaceLayout
+  title="Playground — Gerald B. Aton"
+  description="Describe your business and watch a page concept assemble from typed OpenUI components."
+>
+  <Workspace section="playground" repos={repos} client:load />
+</WorkspaceLayout>

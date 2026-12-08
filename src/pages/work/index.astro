@@ -1,0 +1,27 @@
+---
+import WorkspaceLayout from "@/layouts/WorkspaceLayout.astro";
+import { Workspace } from "@/components/workspace/Workspace";
+import snapshot from "@/data/github-snapshot.json";
+import { CURATED_REPOS } from "@/data/profile";
+import { mergeRepos, type RepoSnapshot } from "@/lib/repos";
+
+const repos = mergeRepos(snapshot as RepoSnapshot[], CURATED_REPOS);
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: "Gerald B. Aton — public repositories",
+  itemListElement: repos.map((repo, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: repo.name,
+    url: repo.url,
+  })),
+};
+---
+<WorkspaceLayout
+  title="Work — Gerald B. Aton"
+  description={`${repos.length} public repositories: AI memory, agents, local-first systems, and interfaces.`}
+  jsonLd={jsonLd}
+>
+  <Workspace section="work" repos={repos} client:load />
+</WorkspaceLayout>
