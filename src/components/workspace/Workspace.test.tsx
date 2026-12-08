@@ -90,6 +90,24 @@ test("the playground section renders PlaygroundView", () => {
   expect(screen.getByText(/The chat is in/i)).toBeInTheDocument();
 });
 
+test("opens and closes the mobile chat sheet", async () => {
+  const user = userEvent.setup();
+  render(<Workspace section="overview" repos={[]} />);
+  await user.click(screen.getByRole("button", { name: /open chat/i }));
+  expect(screen.getByRole("button", { name: /close chat/i })).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: /close chat/i }));
+  expect(screen.queryByRole("button", { name: /close chat/i })).not.toBeInTheDocument();
+});
+
+test("mobile menu exposes the sections", async () => {
+  const user = userEvent.setup();
+  render(<Workspace section="overview" repos={[]} />);
+  await user.click(screen.getByRole("button", { name: /menu/i }));
+  const nav = screen.getByRole("navigation", { name: /mobile sections/i });
+  expect(nav).toHaveTextContent("Services");
+  expect(nav).toHaveTextContent("Playground");
+});
+
 test("GeneratedCanvas still works after stage update", async () => {
   vi.stubGlobal("fetch", vi.fn(async () => new Response(
     sse([

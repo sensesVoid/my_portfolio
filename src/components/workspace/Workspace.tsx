@@ -4,6 +4,7 @@ import { lazy, Suspense, useState } from "react";
 import type { Repo } from "../../lib/repos";
 import { BriefModal } from "./BriefModal";
 import { ChatPanel } from "./ChatPanel";
+import { MobileBar } from "./MobileBar";
 import { Sidebar } from "./Sidebar";
 import { Stage } from "./Stage";
 import { useChat } from "./useChat";
@@ -22,6 +23,7 @@ export function Workspace({
 }) {
   const [mode, setMode] = useState<ChatMode>(section === "playground" ? "build" : "explore");
   const [generation, setGeneration] = useState(0);
+  const [chatOpen, setChatOpen] = useState(false);
   const chat = useChat({ mode, apiUrl });
 
   async function send(text: string) {
@@ -35,9 +37,10 @@ export function Workspace({
   }
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-brand-bg text-brand-text">
+    <div className="flex h-dvh flex-col overflow-hidden bg-brand-bg text-brand-text lg:flex-row">
+      <MobileBar active={section} onOpenChat={() => setChatOpen(true)} />
       <Sidebar active={section} repoCount={repos.length} />
-      <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col lg:w-auto">
         {chat.view ? (
           <Suspense fallback={<p className="p-6 font-mono text-xs text-brand-muted">Loading renderer…</p>}>
             <GeneratedCanvas
@@ -62,6 +65,8 @@ export function Workspace({
         )}
       </main>
       <ChatPanel
+        open={chatOpen}
+        onClose={() => setChatOpen(false)}
         mode={mode}
         onModeChange={changeMode}
         messages={chat.messages}

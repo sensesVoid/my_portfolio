@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ChatMessage } from "./useChat";
 import type { ChatMode } from "./sections";
 
@@ -10,7 +10,7 @@ const STARTERS: Record<ChatMode, string[]> = {
 };
 
 export function ChatPanel({
-  mode, onModeChange, messages, status, error, onSend, onStop,
+  mode, onModeChange, messages, status, error, onSend, onStop, open, onClose,
 }: {
   mode: ChatMode;
   onModeChange: (mode: ChatMode) => void;
@@ -19,8 +19,15 @@ export function ChatPanel({
   error: string | null;
   onSend: (text: string) => void;
   onStop: () => void;
+  open: boolean;
+  onClose: () => void;
 }) {
   const [input, setInput] = useState("");
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (open) closeRef.current?.focus();
+  }, [open]);
 
   function submit() {
     const text = input.trim();
@@ -30,7 +37,15 @@ export function ChatPanel({
   }
 
   return (
-    <aside className="hidden w-[380px] shrink-0 flex-col border-l border-brand-border bg-brand-elevated md:flex">
+    <aside
+      id="chat-panel"
+      aria-label="Chat"
+      className={[
+        "flex-col border-brand-border bg-brand-elevated",
+        open ? "fixed inset-0 z-40 flex h-dvh w-full" : "hidden",
+        "lg:static lg:z-auto lg:flex lg:h-auto lg:w-[380px] lg:shrink-0 lg:border-l",
+      ].join(" ")}
+    >
       <div className="border-b border-brand-border p-4">
         <div role="tablist" aria-label="Chat mode" className="grid grid-cols-2 gap-1 rounded-md bg-brand-bg p-1">
           {(["explore", "build"] as ChatMode[]).map((value) => (
@@ -77,6 +92,12 @@ export function ChatPanel({
           </p>
         ) : null}
       </div>
+
+      {open ? (
+        <button ref={closeRef} type="button" onClick={onClose} className="ml-2 text-xs text-brand-muted lg:hidden">
+          Close chat
+        </button>
+      ) : null}
 
       <form className="border-t border-brand-border p-4" onSubmit={(event) => { event.preventDefault(); submit(); }}>
         <label htmlFor="chat-input" className="sr-only">Message</label>
