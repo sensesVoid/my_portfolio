@@ -2,7 +2,7 @@ import { PROFILE } from "../../data/profile";
 import type { Repo } from "../../lib/repos";
 import { SECTION_LABEL, type SectionId } from "./sections";
 
-export function Stage({ section, repos }: { section: SectionId; repos: Repo[] }) {
+export function Stage({ section, repos, onGenerate }: { section: SectionId; repos: Repo[]; onGenerate?: () => void }) {
   return (
     <div className="flex-1 overflow-y-auto px-6 py-10 lg:px-10">
       <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-brand-accent">
@@ -14,6 +14,11 @@ export function Stage({ section, repos }: { section: SectionId; repos: Repo[] })
       <p className="mt-4 max-w-2xl text-brand-muted">
         {section === "overview" ? PROFILE.subhead : `${repos.length} public repos and counting.`}
       </p>
+      {onGenerate ? (
+        <button type="button" onClick={onGenerate} className="mt-6 rounded-md border border-brand-accent/50 px-4 py-2 text-sm text-brand-accent hover:bg-brand-accent/10">
+          Generate this view
+        </button>
+      ) : null}
     </div>
   );
 }
