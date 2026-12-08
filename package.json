@@ -10,7 +10,8 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "sync:github": "node scripts/sync-github.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.0.0",
