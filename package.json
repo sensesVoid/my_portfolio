@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "generate:prompts": "tsx scripts/generate-prompts.ts",
     "test:e2e": "playwright test",
+    "resume:pdf": "node scripts/generate-resume.mjs",
     "sync:github": "node scripts/sync-github.mjs"
   },
   "dependencies": {

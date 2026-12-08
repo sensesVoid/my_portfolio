@@ -1,0 +1,95 @@
+---
+// src/pages/resume.astro
+import "../styles/global.css";
+import SEO from "@/components/SEO.astro";
+
+const projects = [
+  ["SQAC", "Portable, file-based LLM memory on HDC/VSA. Python + Rust, 307 tests, MCP and HTTP interfaces."],
+  ["mem_gods", "Push-based memory for LLM agents. SQLite store with hypervector rerank."],
+  ["ishtar", "Local-first control plane for AI-assisted work. Rust, Postgres, React."],
+  ["XAUUSD-AI-Agent", "RAG-gated gold signal generator with a human approval step."],
+  ["dococ", "Paper-first autonomous trading system with a deterministic risk guardian."],
+  ["hd-laya", "Neuro-symbolic decision model on an HDC/VSA workspace."],
+];
+
+const skills = [
+  ["Languages", "Python, Rust, TypeScript, SQL"],
+  ["AI", "OpenUI, LLM memory, RAG, evals, agent workflows, HDC/VSA"],
+  ["Web", "Astro, React, Tailwind, Cloudflare Workers, Vercel"],
+  ["Data", "PostgreSQL, SQLite, Workers KV"],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <SEO title="Resume — Gerald B. Aton" description="Generative UI developer and AI systems builder." />
+    <style is:global>
+      @media print {
+        .no-print { display: none !important; }
+        body { margin: 0; }
+        @page { margin: 14mm; }
+      }
+    </style>
+  </head>
+  <body class="bg-[#faf9f6] text-[#17171c]">
+    <main class="mx-auto max-w-3xl px-8 py-10">
+      <div class="no-print mb-6 flex justify-between text-sm">
+        <a href="/" class="underline">← Portfolio</a>
+        <a href="/resume.pdf" class="rounded bg-[#17171c] px-3 py-1.5 text-[#faf9f6]">Download PDF</a>
+      </div>
+
+      <header class="border-b-2 border-[#17171c] pb-4">
+        <h1 class="font-serif text-4xl">Gerald B. Aton</h1>
+        <p class="mt-1 font-mono text-xs uppercase tracking-[0.2em]">Generative UI developer · AI systems builder</p>
+        <p class="mt-2 text-sm">
+          geraldaton20@gmail.com · github.com/sensesVoid · linkedin.com/in/geraldaton · gerald-aton.vercel.app
+        </p>
+      </header>
+
+      <section class="mt-5">
+        <h2 class="font-mono text-xs uppercase tracking-wider">Summary</h2>
+        <p class="mt-2 text-sm leading-relaxed">
+          I build generative UI websites and AI systems: interfaces that compose themselves around the visitor, and the memory and agent infrastructure underneath them. Shipped open-source work in Python, Rust, and TypeScript, with a focus on typed components, local-first data, and systems that fail safely.
+        </p>
+      </section>
+
+      <section class="mt-5">
+        <h2 class="font-mono text-xs uppercase tracking-wider">Selected projects</h2>
+        <ul class="mt-2 space-y-2 text-sm">
+          {projects.map(([name, description]) => (
+            <li>
+              <strong>{name}</strong> — {description}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="mt-5">
+        <h2 class="font-mono text-xs uppercase tracking-wider">Skills</h2>
+        <dl class="mt-2 grid grid-cols-[110px_1fr] gap-x-3 gap-y-1 text-sm">
+          {skills.map(([label, value]) => (
+            <>
+              <dt class="font-medium">{label}</dt>
+              <dd>{value}</dd>
+            </>
+          ))}
+        </dl>
+      </section>
+
+      <section class="mt-5">
+        <h2 class="font-mono text-xs uppercase tracking-wider">Background</h2>
+        <p class="mt-2 text-sm leading-relaxed">
+          Eight years in operations, quality assurance, and trust &amp; safety across consumer tech and fintech — the grounding for building AI systems that hold up under real users, real edge cases, and real failure modes. Now focused full-time on generative UI and AI product engineering.
+        </p>
+      </section>
+
+      <section class="mt-5">
+        <h2 class="font-mono text-xs uppercase tracking-wider">Availability</h2>
+        <p class="mt-2 text-sm">Available for select GenUI projects and AI VA / full-time roles. Based in the Philippines, working worldwide.</p>
+      </section>
+    </main>
+  </body>
+</html>
