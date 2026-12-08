@@ -1,24 +1,59 @@
-import { PROFILE } from "../../data/profile";
+"use client";
+
+import { lazy, Suspense } from "react";
 import type { Repo } from "../../lib/repos";
 import { SECTION_LABEL, type SectionId } from "./sections";
 
-export function Stage({ section, repos, onGenerate }: { section: SectionId; repos: Repo[]; onGenerate?: () => void }) {
+const OverviewView = lazy(() =>
+  import("./views/StageViews").then((module) => ({ default: module.OverviewView })),
+);
+const ServicesView = lazy(() =>
+  import("./views/StageViews").then((module) => ({ default: module.ServicesView })),
+);
+const AboutView = lazy(() =>
+  import("./views/StageViews").then((module) => ({ default: module.AboutView })),
+);
+const ContactView = lazy(() =>
+  import("./views/StageViews").then((module) => ({ default: module.ContactView })),
+);
+const PlaygroundView = lazy(() =>
+  import("./views/StageViews").then((module) => ({ default: module.PlaygroundView })),
+);
+const WorkView = lazy(() =>
+  import("./views/WorkView").then((module) => ({ default: module.WorkView })),
+);
+
+export function Stage({
+  section, repos, onGenerate,
+}: {
+  section: SectionId;
+  repos: Repo[];
+  onGenerate?: () => void;
+}) {
+  const content = section === "work"
+    ? <WorkView repos={repos} />
+    : section === "services"
+      ? <ServicesView />
+      : section === "about"
+        ? <AboutView />
+        : section === "contact"
+          ? <ContactView />
+          : section === "playground"
+            ? <PlaygroundView />
+            : <OverviewView repos={repos} />;
+
   return (
-    <div className="flex-1 overflow-y-auto px-6 py-10 lg:px-10">
-      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-brand-accent">
-        {SECTION_LABEL[section]}
-      </p>
-      <h1 className="mt-4 max-w-3xl font-serif text-4xl leading-tight lg:text-5xl">
-        {section === "overview" ? PROFILE.offer : SECTION_LABEL[section]}
-      </h1>
-      <p className="mt-4 max-w-2xl text-brand-muted">
-        {section === "overview" ? PROFILE.subhead : `${repos.length} public repos and counting.`}
-      </p>
-      {onGenerate ? (
-        <button type="button" onClick={onGenerate} className="mt-6 rounded-md border border-brand-accent/50 px-4 py-2 text-sm text-brand-accent hover:bg-brand-accent/10">
-          Generate this view
-        </button>
-      ) : null}
-    </div>
+    <Suspense fallback={<p className="p-6 font-mono text-xs text-brand-muted">Loading view…</p>}>
+      <div className="flex-1 overflow-y-auto px-6 py-10 lg:px-10">
+        {section === "work" && onGenerate ? (
+          <div className="mb-6 flex justify-end">
+            <button type="button" onClick={onGenerate} className="rounded-md border border-brand-accent/50 px-3 py-1.5 text-xs text-brand-accent hover:bg-brand-accent/10">
+              Generate this view
+            </button>
+          </div>
+        ) : null}
+        {content}
+      </div>
+    </Suspense>
   );
 }

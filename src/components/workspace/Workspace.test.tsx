@@ -62,3 +62,49 @@ test("a generated view takes over the stage and can be closed", async () => {
   expect(screen.queryByTestId("renderer")).not.toBeInTheDocument();
   expect(screen.getByRole("heading", { name: /websites that answer back/i })).toBeInTheDocument();
 });
+
+test("the about section renders AboutView", async () => {
+  render(<Workspace section="about" repos={[]} />);
+  await waitFor(() => expect(screen.getByRole("heading", { name: /about/i })).toBeInTheDocument());
+  await waitFor(() => expect(screen.getByText(/^I build AI systems/)).toBeInTheDocument());
+});
+
+test("the work section renders WorkView", () => {
+  render(<Workspace section="work" repos={[]} />);
+  expect(screen.getByText("Featured work")).toBeInTheDocument();
+});
+
+test("the services section renders ServicesView", () => {
+  render(<Workspace section="services" repos={[]} />);
+  expect(screen.getByText("Services")).toBeInTheDocument();
+});
+
+test("the contact section renders ContactView", async () => {
+  render(<Workspace section="contact" repos={[]} />);
+  await waitFor(() => expect(screen.getByRole("heading", { name: /contact/i })).toBeInTheDocument());
+});
+
+test("the playground section renders PlaygroundView", () => {
+  render(<Workspace section="playground" repos={[]} />);
+  expect(screen.getByRole("heading", { name: /describe it/i })).toBeInTheDocument();
+  expect(screen.getByText(/The chat is in/i)).toBeInTheDocument();
+});
+
+test("GeneratedCanvas still works after stage update", async () => {
+  vi.stubGlobal("fetch", vi.fn(async () => new Response(
+    sse([
+      { type: "token", text: 'root = ExploreView("hi", [])' },
+      { type: "done" },
+    ]),
+    { status: 200, headers: { "Content-Type": "text/event-stream" } },
+  )));
+  const user = userEvent.setup();
+  render(<Workspace section="overview" repos={[]} apiUrl="https://worker.test" />);
+  await user.type(screen.getByPlaceholderText(/ask about my work/i), "show sqac");
+  await user.click(screen.getByRole("button", { name: "Send" }));
+  await waitFor(() => expect(screen.getByTestId("renderer")).toHaveTextContent("ExploreView"));
+  expect(screen.getByRole("button", { name: /back to portfolio/i })).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: /back to portfolio/i }));
+  expect(screen.queryByTestId("renderer")).not.toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: /websites that answer back/i })).toBeInTheDocument();
+});
