@@ -10,6 +10,22 @@
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
+[data-theme="studio"] {
+  --page-bg: #0e0e12;
+  --page-text: #f2f2f5;
+  --page-muted: #9a9aa8;
+  --page-border: #26262e;
+  --page-accent: #d4a017;
+}
+
+[data-theme="paper"] {
+  --page-bg: #f7f3ea;
+  --page-text: #1b1a17;
+  --page-muted: #5c574d;
+  --page-border: #d8d0bf;
+  --page-accent: #9a6b00;
+}
+
 @layer base {
   :root {
     color-scheme: dark;

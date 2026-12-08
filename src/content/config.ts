@@ -1,23 +1,5 @@
 import { defineCollection, z } from 'astro:content';
 
-const pages = defineCollection({
-  schema: z.object({
-    title: z.string(),
-    description: z.string().optional(),
-    hero: z.object({
-      headline: z.string(),
-      subhead: z.string(),
-      ctaPrimary: z.object({ text: z.string(), href: z.string() }),
-      ctaSecondary: z.object({ text: z.string(), href: z.string() }).optional(),
-      badge: z.string().optional(),
-    }).optional(),
-    trustSignals: z.array(z.object({
-      label: z.string(),
-      value: z.string(),
-    })).optional(),
-  }),
-});
-
 const projects = defineCollection({
   schema: z.object({
     title: z.string(),
@@ -39,4 +21,4 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { pages, projects };
+export const collections = { projects };

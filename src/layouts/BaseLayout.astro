@@ -5,7 +5,6 @@ import ThemeScript from '@/components/ThemeScript.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import BackgroundEffects from '@/components/BackgroundEffects.astro';
-import Chatbot from '@/components/Chatbot.astro';
 interface Props {
   title: string;
   description?: string;
@@ -38,8 +37,6 @@ const { title, description, image, url, jsonLd } = Astro.props;
       <slot />
     </main>
     <Footer />
-    <Chatbot />
     <script src="/scroll-animations.js" defer></script>
-    <script src="/chat-widget.js" defer></script>
   </body>
 </html>
