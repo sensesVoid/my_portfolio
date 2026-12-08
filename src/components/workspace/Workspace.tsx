@@ -2,6 +2,7 @@
 
 import { lazy, Suspense, useState } from "react";
 import type { Repo } from "../../lib/repos";
+import { BriefModal } from "./BriefModal";
 import { ChatPanel } from "./ChatPanel";
 import { Sidebar } from "./Sidebar";
 import { Stage } from "./Stage";
@@ -69,6 +70,7 @@ export function Workspace({
         onSend={send}
         onStop={chat.stop}
       />
+      <BriefModal />
     </div>
   );
 }

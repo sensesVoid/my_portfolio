@@ -4,6 +4,6 @@
   "framework": "astro",
   "functions": {
     "api/contact.ts": { "maxDuration": 10 },
-    "api/chat.ts": { "maxDuration": 30 }
+    "api/brief.ts": { "maxDuration": 10 }
   }
 }
