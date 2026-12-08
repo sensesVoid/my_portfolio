@@ -17,7 +17,13 @@ export function MobileBar({ active, onOpenChat }: { active: SectionId; onOpenCha
         Menu
       </button>
 
-      <a href="/" className="font-serif text-lg">GA</a>
+      <a href="/" className="flex items-center">
+        <img
+          src="/gerald-aton-portrait.jpg"
+          alt=""
+          className="h-8 w-8 rounded-full border border-brand-accent/40 object-cover"
+        />
+      </a>
 
       <button
         type="button"

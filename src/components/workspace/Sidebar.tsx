@@ -5,9 +5,11 @@ export function Sidebar({ active, repoCount }: { active: SectionId; repoCount: n
   return (
     <aside className="hidden w-[220px] shrink-0 flex-col border-r border-brand-bg bg-brand-bg p-5 lg:flex">
       <a href="/" className="flex items-center gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-full border border-brand-accent/40 font-serif text-lg text-brand-accent">
-          GA
-        </span>
+        <img
+          src="/gerald-aton-portrait.jpg"
+          alt=""
+          className="h-11 w-11 rounded-full border border-brand-accent/40 object-cover"
+        />
         <span>
           <span className="block text-sm font-medium">{PROFILE.name}</span>
           <span className="block font-mono text-[11px] text-brand-muted">{PROFILE.role}</span>
