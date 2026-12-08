@@ -1,16 +1,17 @@
-import { defineConfig } from 'astro/config';
-import mdx from '@astrojs/mdx';
-import sitemap from '@astrojs/sitemap';
-import tailwind from '@astrojs/tailwind';
+import { defineConfig } from "astro/config";
+import mdx from "@astrojs/mdx";
+import sitemap from "@astrojs/sitemap";
+import tailwind from "@astrojs/tailwind";
+import react from "@astrojs/react";
 
 export default defineConfig({
-  site: 'https://gerald-aton.vercel.app',
-  integrations: [mdx(), sitemap(), tailwind()],
-  output: 'static',
-  trailingSlash: 'always',
+  site: "https://gerald-aton.vercel.app",
+  output: "static",
+  trailingSlash: "always",
+  integrations: [mdx(), sitemap(), tailwind(), react()],
   image: {
     service: {
-      entrypoint: 'astro/assets/services/sharp',
+      entrypoint: "astro/assets/services/sharp",
     },
   },
 });
