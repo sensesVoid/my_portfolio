@@ -2,6 +2,9 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "framework": "astro",
+  "redirects": [
+    { "source": "/projects/:slug*", "destination": "/work/:slug*", "permanent": true }
+  ],
   "functions": {
     "api/contact.ts": { "maxDuration": 10 },
     "api/brief.ts": { "maxDuration": 10 }
