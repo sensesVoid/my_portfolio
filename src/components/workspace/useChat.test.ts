@@ -8,7 +8,10 @@ function streamResponse(events: unknown[]) {
   return new Response(sse, { status: 200, headers: { "Content-Type": "text/event-stream" } });
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  if (typeof window !== "undefined") window.sessionStorage.clear();
+});
 
 test("send streams openui lang into view", async () => {
   vi.stubGlobal("fetch", vi.fn(async () => streamResponse([
