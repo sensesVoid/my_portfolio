@@ -74,9 +74,9 @@ test("the work section renders WorkView", () => {
   expect(screen.getByText("Featured work")).toBeInTheDocument();
 });
 
-test("the services section renders ServicesView", () => {
+test("the services section renders ServicesView", async () => {
   render(<Workspace section="services" repos={[]} />);
-  expect(screen.getByText("Services")).toBeInTheDocument();
+  await waitFor(() => expect(screen.getByRole("heading", { name: "Services" })).toBeInTheDocument());
 });
 
 test("the contact section renders ContactView", async () => {

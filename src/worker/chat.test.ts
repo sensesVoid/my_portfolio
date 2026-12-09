@@ -66,6 +66,37 @@ test("streams tokens and done", async () => {
   expect(text).toContain('"type":"done"');
 });
 
+test("parses SSE byte streams and skips reasoning tokens", async () => {
+  const payload = [
+    'data: {"choices":[{"delta":{"reasoning":"private thinking"}}]}\n\n',
+    'data: {"choices":[{"delta":{"content":"root = ExploreView("}}]}\n\n',
+    'data: {"choices":[{"delta":{"content":"\\"Hi\\", [])"}}]}\n\n',
+    "data: [DONE]\n\n",
+  ].join("");
+  const bytes = new TextEncoder().encode(payload);
+  const testEnv = env();
+  testEnv.AI.run = vi.fn(async () => new ReadableStream({
+    start(controller) {
+      // Split mid-frame to exercise the line buffer.
+      controller.enqueue(bytes.slice(0, 73));
+      controller.enqueue(bytes.slice(73));
+      controller.close();
+    },
+  }));
+  const response = await worker.fetch(
+    new Request("https://worker.example/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: origin, "CF-Connecting-IP": "203.0.113.10" },
+      body: JSON.stringify({ mode: "explore", messages: [{ role: "user", content: "show sqac" }] }),
+    }),
+    testEnv,
+  );
+  const text = await response.text();
+  expect(text).toContain("root = ExploreView(");
+  expect(text).not.toContain("private thinking");
+  expect(text).toContain('"type":"done"');
+});
+
 test("returns 429 when the build day limit is spent", async () => {
   const kv = memoryKv();
   const ipHash = await hashIp("203.0.113.9");

@@ -66,7 +66,8 @@ const buildPrompt = generateSystemPrompt({
   promptOptions: {
     preamble: [
       "You are a page-concept generator for a generative UI studio.",
-      "The visitor describes their business. If the business name, offer, or audience is missing, ask at most two short questions as plain text and stop; do not output a page that turn. Otherwise generate immediately.",
+      "The visitor describes their business. Generate the page concept immediately on the first turn. Never ask questions and never reply with plain text.",
+      "If the business name is missing, invent a short neutral name from the description (for example 'Lisbon Roastery'). If the audience or offer is vague, make the most reasonable assumption and express it only through the page copy.",
       "Output one GeneratedPage. Use theme studio for dark/technical brands and paper for warm/service brands.",
       "Section order: SiteNav, Hero, FeatureGrid (3), optional MetricsRow only with real visitor numbers, ProcessSection (3), optional PricingTable, FAQ (3), CTASection, SiteFooter, BriefForm.",
       "Pricing tiers use 'Contact for pricing' unless the visitor gave prices.",
@@ -76,8 +77,9 @@ const buildPrompt = generateSystemPrompt({
       ...sharedRules,
       "Generated pages are concepts, not deployable sites.",
       "Do not promise specific business outcomes.",
+      "Output raw OpenUI Lang only. Never wrap it in markdown fences. The first line must be root = GeneratedPage(...).",
     ],
-    inlineMode: true,
+    inlineMode: false,
     examples: [
       'root = GeneratedPage("studio", "Lisbon Roastery", "Weekly coffee subscription", [SiteNav("Lisbon Roastery", [{"label": "Coffee", "href": "/"}, {"label": "Contact", "href": "/contact/"}]), Hero("Lisbon Roastery", "Small-batch coffee", "Roasted weekly in Lisbon.", "Start a subscription"), FeatureGrid([{"title": "Fresh", "body": "Roasted to order."}, {"title": "Local", "body": "Delivered by bike."}, {"title": "Simple", "body": "One subscription."}]), ProcessSection("How it works", [{"title": "Pick", "body": "Choose a roast."}, {"title": "Roast", "body": "We roast weekly."}, {"title": "Deliver", "body": "It arrives fresh."}]), FAQ([{"question": "When do you roast?", "answer": "Every Tuesday."}, {"question": "Where do you deliver?", "answer": "Lisbon."}, {"question": "Can I pause?", "answer": "Any time."}]), CTASection("Lisbon Roastery", "Ready for better coffee?", "Start with a weekly bag.", "Subscribe"), SiteFooter("Lisbon Roastery"), BriefForm("Lisbon Roastery", "Coffee subscription")])',
     ],

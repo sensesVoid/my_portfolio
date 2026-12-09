@@ -1,14 +1,25 @@
 // scripts/eval-genui.ts
-import { writeFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { createParser } from "@openuidev/react-lang";
 import { exploreLibrary } from "../src/components/genui/ExploreLibrary";
 import { buildLibrary } from "../src/components/genui/BuildLibrary";
 import { EXPLORE_PROMPT } from "../src/generated/prompts/explore";
 import { BUILD_PROMPT } from "../src/generated/prompts/build";
 
-const account = process.env.CF_ACCOUNT_ID;
-const token = process.env.CF_API_TOKEN;
-if (!account || !token) throw new Error("Set CF_ACCOUNT_ID and CF_API_TOKEN");
+// Load the local .env without adding a dependency. Existing shell vars win.
+try {
+  const envFile = readFileSync(new URL("../.env", import.meta.url), "utf8");
+  for (const line of envFile.split(/\r?\n/)) {
+    const match = line.match(/^([A-Z0-9_]+)=(.*)$/);
+    if (match && !process.env[match[1]]) process.env[match[1]] = match[2].trim();
+  }
+} catch {
+  // No local .env; rely on the shell environment.
+}
+
+const account = process.env.CLOUDFLARE_ACCOUNT_ID;
+const token = process.env.CLOUDFLARE_API_TOKEN;
+if (!account || !token) throw new Error("Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN");
 
 const models = [
   "@cf/openai/gpt-oss-120b",

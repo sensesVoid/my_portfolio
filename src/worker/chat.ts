@@ -6,7 +6,7 @@ import { corsHeaders, isAllowedOrigin } from "./cors";
 import { fetchRepos } from "./repos";
 
 interface Env {
-  AI: { run(model: string, input: unknown): Promise<AsyncIterable<unknown>> };
+  AI: { run(model: string, input: unknown): Promise<unknown> };
   CHAT_HISTORY: KVLike;
   ALLOWED_ORIGINS: string;
   PRIMARY_MODEL: string;
@@ -27,9 +27,76 @@ function json(body: unknown, status: number, headers: Record<string, string>) {
   });
 }
 
-function chunkText(chunk: unknown): string {
-  const value = chunk as { response?: string; choices?: { delta?: { content?: string } }[] };
-  return value?.response ?? value?.choices?.[0]?.delta?.content ?? "";
+type AiChunk = {
+  response?: string;
+  choices?: { delta?: { content?: string }; message?: { content?: string } }[];
+};
+
+function extractToken(chunk: AiChunk): string {
+  const delta = chunk?.choices?.[0]?.delta?.content;
+  if (typeof delta === "string") return delta;
+  if (typeof chunk?.response === "string") return chunk.response;
+  const message = chunk?.choices?.[0]?.message?.content;
+  return typeof message === "string" ? message : "";
+}
+
+function parseSseLine(line: string): string {
+  const trimmed = line.trim();
+  if (!trimmed.startsWith("data:")) return "";
+  const data = trimmed.slice(5).trim();
+  if (!data || data === "[DONE]") return "";
+  try {
+    return extractToken(JSON.parse(data) as AiChunk);
+  } catch {
+    return "";
+  }
+}
+
+// env.AI.run({ stream: true }) returns a ReadableStream of SSE bytes, but tests
+// and some legacy models yield parsed objects. Support both without dropping
+// tokens that straddle chunk boundaries.
+async function* readTokens(stream: unknown): AsyncGenerator<string> {
+  if (!stream) return;
+  const decoder = new TextDecoder();
+  let buffer = "";
+
+  const feed = (text: string): string[] => {
+    buffer += text;
+    const lines = buffer.split("\n");
+    buffer = lines.pop() ?? "";
+    return lines.map(parseSseLine).filter(Boolean);
+  };
+
+  const readable = stream as { getReader?: () => ReadableStreamDefaultReader<Uint8Array> };
+  if (typeof readable.getReader === "function") {
+    const reader = readable.getReader();
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const text = typeof value === "string" ? value : decoder.decode(value, { stream: true });
+        for (const token of feed(text)) yield token;
+      }
+    } finally {
+      reader.releaseLock();
+    }
+    const tail = parseSseLine(buffer);
+    if (tail) yield tail;
+    return;
+  }
+
+  for await (const chunk of stream as AsyncIterable<unknown>) {
+    if (typeof chunk === "string") {
+      for (const token of feed(chunk)) yield token;
+    } else if (chunk instanceof Uint8Array) {
+      for (const token of feed(decoder.decode(chunk, { stream: true }))) yield token;
+    } else {
+      const token = extractToken(chunk as AiChunk);
+      if (token) yield token;
+    }
+  }
+  const tail = parseSseLine(buffer);
+  if (tail) yield tail;
 }
 
 export default {
@@ -104,23 +171,43 @@ export default {
             ]
           : []),
       ];
-      const model = body.repair ? env.FALLBACK_MODEL : env.PRIMARY_MODEL;
       const encoder = new TextEncoder();
 
       const stream = new ReadableStream({
         async start(controller) {
           const send = (payload: unknown) =>
             controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
-          try {
+          let emitted = false;
+          const generate = async (model: string) => {
             const response = await env.AI.run(model, {
               messages,
               stream: true,
               max_tokens: 4096,
               temperature: 0.25,
             });
-            for await (const chunk of response) {
-              const text = chunkText(chunk);
-              if (text) send({ type: "token", text });
+            for await (const text of readTokens(response)) {
+              emitted = true;
+              send({ type: "token", text });
+            }
+          };
+
+          try {
+            let model = env.PRIMARY_MODEL;
+            let primaryFailed = false;
+            try {
+              await generate(model);
+            } catch {
+              primaryFailed = true;
+            }
+            if (primaryFailed && !emitted) {
+              model = env.FALLBACK_MODEL;
+              await generate(model);
+            } else if (primaryFailed) {
+              throw new Error("primary stream failed after partial output");
+            }
+            if (!emitted) {
+              send({ type: "error", message: "Generation returned no output. Try again, or email Gerald." });
+              return;
             }
             send({ type: "done", model });
           } catch (error) {

@@ -5,9 +5,7 @@ import { PROFILE } from "../../../data/profile";
 import type { Repo } from "../../../lib/repos";
 import { RepoCardView } from "../../genui/RepoComponents";
 import { RepoDataProvider } from "../../genui/RepoData";
-import { ChatPanel } from "../../workspace/ChatPanel";
-import { useChat } from "../../workspace/useChat";
-import type { ChatMode } from "../../workspace/sections";
+
 
 export function OverviewView({ repos }: { repos: Repo[] }) {
   const featured = repos.filter((repo) => repo.featured).slice(0, 4);
@@ -242,23 +240,21 @@ export function ContactView() {
 }
 
 export function PlaygroundView() {
-  const { messages, send } = useChat({ mode: "explore", apiUrl: "/" });
-
   return (
     <div className="max-w-2xl space-y-5">
       <h1 className="font-serif text-4xl">Describe it. Watch it assemble.</h1>
       <p className="text-brand-muted">
         The chat is in <strong className="text-brand-text">Build</strong> mode. Describe your business — name, offer, audience — and the stage generates a page concept from typed components.
       </p>
-      <ChatPanel
-        mode="explore"
-        onModeChange={(mode) => {}}
-        messages={messages}
-        status="idle"
-        error={null}
-        onSend={send}
-        onStop={() => {}}
-      />
+      <div className="rounded-lg border border-brand-border p-5 text-sm text-brand-muted">
+        <p className="text-brand-text">Try a prompt like:</p>
+        <ul className="mt-2 space-y-1">
+          <li>“A coffee roastery in Lisbon with weekly subscriptions.”</li>
+          <li>“A bookkeeping studio for freelancers with a flat monthly fee.”</li>
+          <li>“A boutique cybersecurity firm for small healthcare clinics.”</li>
+        </ul>
+        <p className="mt-4">The generated concept appears here in the stage, with a brief button to send it to Gerald.</p>
+      </div>
       <p className="text-xs text-brand-muted">Generated pages are concepts, not deployable sites. Every concept has a brief button that sends it to Gerald.</p>
     </div>
   );

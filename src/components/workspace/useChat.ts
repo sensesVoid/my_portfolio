@@ -7,6 +7,12 @@ import { createSseParser, type SseEvent } from "./sse";
 
 export type { ChatMessage };
 
+// Models occasionally wrap OpenUI Lang in markdown fences despite the prompt.
+// Strip fence lines before rendering so the parser always receives raw code.
+function normalizeView(text: string): string {
+  return text.replace(/^\s*```[a-zA-Z-]*\s*$/gm, "").trim();
+}
+
 export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
   mode: ChatMode;
   apiUrl: string;
@@ -57,7 +63,8 @@ export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
     const parse = createSseParser((event: SseEvent) => {
       if (event.type === "token") {
         output += event.text;
-        if (/(^|\n)\s*root\s*=/.test(output)) setView(output);
+        const clean = normalizeView(output);
+        if (/(^|\n)\s*root\s*=/.test(clean)) setView(clean);
       }
       if (event.type === "error") {
         failed = true;
@@ -74,7 +81,8 @@ export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
       parse(decoder.decode(value, { stream: true }));
     }
     if (!failed) setStatus("idle");
-    return { output, sawRoot: /(^|\n)\s*root\s*=/.test(output), failed };
+    const clean = normalizeView(output);
+    return { output: clean, sawRoot: /(^|\n)\s*root\s*=/.test(clean), failed };
   }
 
   function toWire(messages: ChatMessage[]) {
@@ -101,8 +109,8 @@ export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
 
   async function repair(invalid: string, errorText: string) {
     try {
-      const { output } = await request({ mode, messages: toWire(messages), repair: { invalid, error: errorText } });
-      setView(output);
+      const { output, sawRoot } = await request({ mode, messages: toWire(messages), repair: { invalid, error: errorText } });
+      if (sawRoot) setView(output);
     } catch {
       // request already set the visible error state; an abort is harmless.
     }
