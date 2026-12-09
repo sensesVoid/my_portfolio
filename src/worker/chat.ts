@@ -11,8 +11,12 @@ interface Env {
   ALLOWED_ORIGINS: string;
   PRIMARY_MODEL: string;
   FALLBACK_MODEL: string;
+  OPENROUTER_MODEL?: string;
+  OPENROUTER_API_KEY?: string;
   GITHUB_TOKEN?: string;
 }
+
+const OPENROUTER_MODEL_DEFAULT = "nvidia/nemotron-3.5-lightning:free";
 
 type ChatBody = {
   mode: Mode;
@@ -191,13 +195,64 @@ export default {
             }
           };
 
-          try {
-            let model = env.PRIMARY_MODEL;
-            let primaryFailed = false;
+          // OpenAI-compatible streaming via OpenRouter. Reasoning runs at low
+          // effort and is excluded from the response, so only the final
+          // OpenUI Lang content is forwarded. If a provider rejects the
+          // reasoning parameter (HTTP 400), retry once without it.
+          const generateOpenRouter = async (model: string) => {
+            const attempt = async (withReasoning: boolean) => {
+              const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
+                  "HTTP-Referer": "https://gerald-aton.vercel.app",
+                  "X-Title": "Gerald Aton GenUI Portfolio",
+                },
+                signal: AbortSignal.timeout(90_000),
+                body: JSON.stringify({
+                  model,
+                  messages,
+                  stream: true,
+                  max_tokens: 4096,
+                  temperature: 0.25,
+                  ...(withReasoning ? { reasoning: { effort: "low", exclude: true } } : {}),
+                }),
+              });
+              if (!res.ok) throw new Error(`openrouter_${res.status}`);
+              return res;
+            };
+            let res: Response;
             try {
-              await generate(model);
-            } catch {
-              primaryFailed = true;
+              res = await attempt(true);
+            } catch (error) {
+              if (String(error).includes("_400")) res = await attempt(false);
+              else throw error;
+            }
+            for await (const text of readTokens(res.body)) {
+              emitted = true;
+              send({ type: "token", text });
+            }
+          };
+
+          try {
+            let model: string;
+            let primaryFailed = false;
+            if (env.OPENROUTER_API_KEY) {
+              model = env.OPENROUTER_MODEL || OPENROUTER_MODEL_DEFAULT;
+              try {
+                await generateOpenRouter(model);
+              } catch (error) {
+                primaryFailed = true;
+                console.error("openrouter_failed", String(error));
+              }
+            } else {
+              model = env.PRIMARY_MODEL;
+              try {
+                await generate(model);
+              } catch {
+                primaryFailed = true;
+              }
             }
             if (primaryFailed && !emitted) {
               model = env.FALLBACK_MODEL;
