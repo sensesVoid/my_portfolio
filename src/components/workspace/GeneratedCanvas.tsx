@@ -41,45 +41,53 @@ export function GeneratedCanvas({
   const failed = repairing && !isStreaming && errors.length > 0;
 
   return (
-    <section aria-label="Generated view" className="flex h-full flex-col">
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-brand-border bg-brand-elevated px-4 py-3">
-        <div className="flex items-center gap-2">
+    <section aria-label="Generated view" className="flex min-h-0 flex-1 flex-col">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-brand-border bg-brand-bg px-4 py-2.5 lg:px-6">
+        <div className="flex items-center gap-3">
           {mode === "build" ? (
-            <span className="rounded-full border border-brand-accent/40 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-brand-accent">
+            <span className="border border-brand-accent px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-brand-accent">
               Concept
             </span>
-          ) : null}
-          <p ref={headingRef} tabIndex={-1} className="font-mono text-[11px] text-brand-muted">
-            {isStreaming ? "Generating view…" : "Generated just now · OpenUI Lang"}
+          ) : (
+            <span className="border border-brand-border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-brand-muted">
+              Explore
+            </span>
+          )}
+          <p ref={headingRef} tabIndex={-1} className="font-mono text-[10px] uppercase tracking-[0.14em] text-brand-muted focus:outline-none">
+            {isStreaming ? "Composing interface…" : "Generated · OpenUI Lang"}
           </p>
         </div>
-        <div className="flex gap-2">
-          <button type="button" onClick={onRegenerate} className="rounded border border-brand-border px-2 py-1 text-xs text-brand-text hover:border-brand-accent/50">
+        <div className="flex items-center gap-4">
+          <button type="button" onClick={onRegenerate} className="font-mono text-[10px] uppercase tracking-[0.14em] text-brand-muted transition-colors hover:text-brand-text">
             Regenerate
           </button>
-          <button type="button" onClick={onBack} className="rounded border border-brand-border px-2 py-1 text-xs text-brand-text hover:border-brand-accent/50">
+          <button type="button" onClick={onBack} className="font-mono text-[10px] uppercase tracking-[0.14em] text-brand-accent transition-colors hover:text-brand-accent-hover">
             Back to portfolio
           </button>
         </div>
       </header>
 
       {failed ? (
-        <div role="alert" className="border-b border-brand-warning/50 bg-brand-warning/10 px-4 py-2 text-sm text-brand-warning">
+        <div role="alert" className="border-b border-brand-warning/40 bg-brand-warning/5 px-4 py-2 text-sm text-brand-warning">
           This view didn't render cleanly.{" "}
           <button type="button" onClick={onRegenerate} className="underline">Try again</button>{" "}
           or <a href="/contact/" className="underline">email Gerald</a>.
         </div>
       ) : null}
 
-      <div className="flex-1 overflow-y-auto p-4 lg:p-6">
-        <RepoDataProvider repos={repos}>
-          <Renderer
-            library={mode === "build" ? buildLibrary : exploreLibrary}
-            response={response}
-            isStreaming={isStreaming}
-            onError={(next) => setErrors(next as unknown as ParseError[])}
-          />
-        </RepoDataProvider>
+      <div className="flex-1 overflow-y-auto bg-brand-bg">
+        <div className="mx-auto w-full max-w-[1180px] px-4 py-6 lg:px-8 lg:py-8">
+          <div className="border border-brand-border bg-brand-elevated">
+            <RepoDataProvider repos={repos}>
+              <Renderer
+                library={mode === "build" ? buildLibrary : exploreLibrary}
+                response={response}
+                isStreaming={isStreaming}
+                onError={(next) => setErrors(next as unknown as ParseError[])}
+              />
+            </RepoDataProvider>
+          </div>
+        </div>
       </div>
     </section>
   );

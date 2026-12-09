@@ -44,15 +44,21 @@ export function Stage({
 
   return (
     <Suspense fallback={<p className="p-6 font-mono text-xs text-brand-muted">Loading view…</p>}>
-      <div className="flex-1 overflow-y-auto px-6 py-10 lg:px-10">
-        {section === "work" && onGenerate ? (
-          <div className="mb-6 flex justify-end">
-            <button type="button" onClick={onGenerate} className="rounded-md border border-brand-accent/50 px-3 py-1.5 text-xs text-brand-accent hover:bg-brand-accent/10">
-              Generate this view
-            </button>
+      <div className="flex-1 overflow-y-auto">
+        <div className="mx-auto w-full max-w-[1180px] px-6 py-8 lg:px-10 lg:py-12">
+          <div className="mb-8 flex items-center justify-between gap-4 border-b border-brand-border pb-3">
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-brand-muted">
+              {SECTION_LABEL[section]} / Gerald B. Aton
+            </p>
+            {section === "work" && onGenerate ? (
+              <button type="button" onClick={onGenerate}
+                className="font-mono text-[10px] uppercase tracking-[0.14em] text-brand-accent hover:text-brand-accent-hover">
+                Generate this view
+              </button>
+            ) : null}
           </div>
-        ) : null}
-        {content}
+          {content}
+        </div>
       </div>
     </Suspense>
   );

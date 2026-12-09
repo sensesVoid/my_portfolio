@@ -3,7 +3,6 @@
 
 import { z } from "zod/v4";
 import { createLibrary, defineComponent } from "@openuidev/react-lang";
-import { openBrief } from "../workspace/briefEvents";
 import {
   BriefForm, CTASection, FAQ, FeatureGrid, Hero, MetricsRow,
   PricingTable, ProcessSection, SiteFooter, SiteNav,
@@ -28,19 +27,7 @@ export const GeneratedPage = defineComponent({
       data-theme={props.theme}
       className="min-h-full bg-[var(--page-bg)] p-6 text-[var(--page-text)] lg:p-10"
     >
-      <div className="mx-auto max-w-3xl space-y-4 pb-20">{renderNode(props.blocks)}</div>
-      <div className="sticky bottom-0 -mx-6 mt-6 border-t border-[var(--page-border)] bg-[var(--page-bg)]/95 px-6 py-3 backdrop-blur lg:-mx-10 lg:px-10">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--page-muted)]">Concept · OpenUI</p>
-          <button
-            type="button"
-            onClick={() => openBrief({ businessName: props.businessName, summary: props.summary })}
-            className="rounded-md bg-[var(--page-accent)] px-3 py-1.5 text-xs font-medium text-[var(--page-bg)]"
-          >
-            Want this built for real?
-          </button>
-        </div>
-      </div>
+      <div className="mx-auto max-w-4xl space-y-2 pb-10">{renderNode(props.blocks)}</div>
     </div>
   ),
 });

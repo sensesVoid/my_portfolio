@@ -1,6 +1,7 @@
 "use client";
 
 import { lazy, Suspense, useState } from "react";
+import { PROFILE } from "../../data/profile";
 import type { Repo } from "../../lib/repos";
 import { BriefModal } from "./BriefModal";
 import { ChatPanel } from "./ChatPanel";
@@ -37,10 +38,29 @@ export function Workspace({
   }
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-brand-bg text-brand-text lg:flex-row">
+    <div className="flex h-dvh flex-col overflow-hidden bg-brand-bg text-brand-text">
       <MobileBar active={section} onOpenChat={() => setChatOpen(true)} />
-      <Sidebar active={section} repoCount={repos.length} />
-      <main className="flex min-h-0 min-w-0 flex-1 flex-col lg:w-auto">
+
+      <header className="hidden h-14 shrink-0 items-center justify-between border-b border-brand-border px-5 lg:flex">
+        <a href="/" className="flex items-center gap-3">
+          <img src="/gerald-aton-portrait.jpg" alt="" className="h-8 w-8 border border-brand-border object-cover" />
+          <span className="text-sm font-medium">{PROFILE.name}</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-brand-muted">{PROFILE.role}</span>
+        </a>
+        <div className="flex items-center gap-6">
+          <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-brand-muted">
+            <span className="h-1.5 w-1.5 bg-brand-available" aria-hidden="true" />
+            {PROFILE.availability}
+          </span>
+          <a href="/contact/" className="border border-brand-text bg-brand-text px-4 py-2 text-xs font-medium text-brand-bg transition-colors hover:border-brand-accent hover:bg-brand-accent">
+            Start a project
+          </a>
+        </div>
+      </header>
+
+      <div className="flex min-h-0 flex-1">
+        <Sidebar active={section} repoCount={repos.length} />
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col">
         {chat.view ? (
           <Suspense fallback={<p className="p-6 font-mono text-xs text-brand-muted">Loading renderer…</p>}>
             <GeneratedCanvas
@@ -63,18 +83,19 @@ export function Workspace({
               : undefined}
           />
         )}
-      </main>
-      <ChatPanel
-        open={chatOpen}
-        onClose={() => setChatOpen(false)}
-        mode={mode}
-        onModeChange={changeMode}
-        messages={chat.messages}
-        status={chat.status}
-        error={chat.error}
-        onSend={send}
-        onStop={chat.stop}
-      />
+        <ChatPanel
+          open={chatOpen}
+          onClose={() => setChatOpen(false)}
+          mode={mode}
+          onModeChange={changeMode}
+          messages={chat.messages}
+          status={chat.status}
+          error={chat.error}
+          onSend={send}
+          onStop={chat.stop}
+        />
+        </main>
+      </div>
       <BriefModal />
     </div>
   );

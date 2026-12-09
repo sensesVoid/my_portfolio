@@ -23,11 +23,16 @@ export function ChatPanel({
   onClose: () => void;
 }) {
   const [input, setInput] = useState("");
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    if (open) closeRef.current?.focus();
+    if (open) inputRef.current?.focus();
   }, [open]);
+
+  useEffect(() => {
+    if (open) setHistoryOpen(true);
+  }, [open, messages.length]);
 
   function submit() {
     const text = input.trim();
@@ -36,86 +41,107 @@ export function ChatPanel({
     setInput("");
   }
 
+  const transcriptOpen = historyOpen && messages.length > 0;
+
   return (
-    <aside
+    <section
       id="chat-panel"
       aria-label="Chat"
-      className={[
-        "flex-col border-brand-border bg-brand-elevated",
-        open ? "fixed inset-0 z-40 flex h-dvh w-full" : "hidden",
-        "lg:static lg:z-auto lg:flex lg:h-auto lg:w-[380px] lg:shrink-0 lg:border-l",
-      ].join(" ")}
+      className={open
+        ? "fixed inset-0 z-40 flex flex-col bg-brand-bg lg:static lg:z-auto lg:bg-transparent"
+        : "relative z-20 shrink-0 border-t border-brand-border bg-brand-bg"}
     >
-      <div className="border-b border-brand-border p-4">
-        <div role="tablist" aria-label="Chat mode" className="grid grid-cols-2 gap-1 rounded-md bg-brand-bg p-1">
-          {(["explore", "build"] as ChatMode[]).map((value) => (
-            <button key={value} role="tab" type="button" aria-selected={mode === value} onClick={() => onModeChange(value)}
-              className={mode === value
-                ? "rounded bg-brand-elevated px-3 py-1.5 text-sm text-brand-text"
-                : "rounded px-3 py-1.5 text-sm text-brand-muted hover:text-brand-text"}>
-              {value === "explore" ? "Explore" : "Build"}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="flex-1 space-y-4 overflow-y-auto p-4" aria-live="polite">
-        {messages.length === 0 ? (
-          <>
-            <p className="text-sm text-brand-muted">
-              {mode === "explore"
-                ? "Ask about my work, stack, or services. Answers render as interfaces."
-                : "Describe your business and I'll assemble a page concept in the stage."}
-            </p>
-            <div className="space-y-2">
-              {STARTERS[mode].map((starter) => (
-                <button key={starter} type="button" onClick={() => setInput(starter)}
-                  className="block w-full rounded-md border border-brand-border px-3 py-2 text-left text-sm text-brand-muted hover:border-brand-accent/40 hover:text-brand-text">
-                  {starter}
-                </button>
-              ))}
-            </div>
-          </>
-        ) : (
-          messages.map((message, index) => (
-            <div key={index} className={message.role === "user"
-              ? "ml-auto max-w-[85%] rounded-lg bg-brand-accent/15 px-3 py-2 text-sm text-brand-text"
-              : "max-w-[90%] text-sm text-brand-muted"}>
-              {message.content}
-            </div>
-          ))
-        )}
-        {status === "streaming" ? <p className="font-mono text-[11px] text-brand-accent">Generating interface…</p> : null}
-        {error ? (
-          <p role="alert" className="rounded-md border border-brand-warning/50 p-3 text-sm text-brand-warning">
-            {error} <a href="/contact/" className="underline">Contact Gerald</a>.
-          </p>
-        ) : null}
-      </div>
-
       {open ? (
-        <button ref={closeRef} type="button" onClick={onClose} className="ml-2 text-xs text-brand-muted lg:hidden">
-          Close chat
-        </button>
+        <div className="flex items-center justify-between border-b border-brand-border px-4 py-3 lg:hidden">
+          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-brand-muted">Chat</span>
+          <button type="button" onClick={onClose} aria-label="Close chat" className="font-mono text-[10px] uppercase tracking-[0.16em] text-brand-accent">
+            Close
+          </button>
+        </div>
       ) : null}
-
-      <form className="border-t border-brand-border p-4" onSubmit={(event) => { event.preventDefault(); submit(); }}>
-        <label htmlFor="chat-input" className="sr-only">Message</label>
-        <textarea id="chat-input" rows={3} value={input} onChange={(event) => setInput(event.target.value)}
-          placeholder={mode === "explore"
-            ? "Ask about my work, stack, or services…"
-            : "Describe your business and I'll generate a page concept…"}
-          className="w-full resize-none rounded-md border border-brand-border bg-brand-bg px-3 py-2 text-sm text-brand-text placeholder:text-brand-muted focus:border-brand-accent focus:outline-none" />
-        {status === "streaming" ? (
-          <button type="button" onClick={onStop} className="mt-2 w-full rounded-md border border-brand-border px-3 py-2 text-sm text-brand-text">
-            Stop
-          </button>
-        ) : (
-          <button type="submit" disabled={!input.trim()} className="mt-2 w-full rounded-md bg-brand-accent px-3 py-2 text-sm font-medium text-brand-bg disabled:opacity-40">
-            Send
-          </button>
-        )}
-      </form>
-    </aside>
+      {transcriptOpen ? (
+        <div className={open ? "flex-1 overflow-y-auto" : "hidden max-h-[36vh] overflow-y-auto border-b border-brand-border/60 lg:block"}>
+          <div className="mx-auto w-full max-w-5xl space-y-4 px-4 py-4 lg:px-8">
+            {messages.map((message, index) => (
+              <div key={index} className={message.role === "user" ? "flex justify-end" : "flex"}>
+                {message.role === "user" ? (
+                  <div className="max-w-[80%] bg-brand-text px-3 py-2 text-sm text-brand-bg">{message.content}</div>
+                ) : (
+                  <div className="max-w-[80%] border-l border-brand-accent pl-3 text-sm leading-relaxed text-brand-muted">{message.content}</div>
+                )}
+              </div>
+            ))}
+            {status === "streaming" ? <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-brand-accent">Generating interface…</p> : null}
+            {error ? (
+              <p role="alert" className="border-l-2 border-brand-warning pl-3 text-sm text-brand-warning">
+                {error} <a href="/contact/" className="underline">Contact Gerald</a>.
+              </p>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+      <div className="mx-auto mt-auto w-full max-w-5xl px-4 pb-3 pt-2 lg:px-8">
+        <div className="flex items-center justify-between gap-3 border-b border-brand-border pb-2">
+          <div className="flex items-center gap-1">
+            {(["explore", "build"] as ChatMode[]).map((value) => (
+              <button key={value} type="button" role="tab" aria-label={value === "explore" ? "Explore" : "Build"} aria-selected={mode === value} onClick={() => onModeChange(value)}
+                className={mode === value
+                  ? "border border-brand-text bg-brand-text px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-brand-bg"
+                  : "border border-transparent px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-brand-muted hover:text-brand-text"}>
+                {value}
+              </button>
+            ))}
+          </div>
+          {messages.length > 0 ? (
+            <button type="button" onClick={() => setHistoryOpen((value) => !value)}
+              className="font-mono text-[10px] uppercase tracking-[0.14em] text-brand-muted hover:text-brand-text">
+              {transcriptOpen ? "Hide history" : `History ${messages.length}`}
+            </button>
+          ) : null}
+        </div>
+        {messages.length === 0 ? (
+          <div className="hidden flex-wrap gap-2 pt-2 sm:flex">
+            {STARTERS[mode].map((starter) => (
+              <button key={starter} type="button" onClick={() => setInput(starter)}
+                className="border border-brand-border px-2 py-1 text-xs text-brand-muted hover:border-brand-text hover:text-brand-text">
+                {starter}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        <form onSubmit={(event) => { event.preventDefault(); submit(); }} className="mt-2 flex items-end gap-2">
+          <label htmlFor="chat-input" className="sr-only">Message</label>
+          <textarea
+            ref={inputRef}
+            id="chat-input"
+            rows={1}
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                submit();
+              }
+            }}
+            placeholder={mode === "build"
+              ? "Describe your business…"
+              : "Ask about my work, stack, or services…"}
+            className="min-h-[44px] flex-1 resize-none border border-brand-border bg-brand-elevated px-3 py-3 text-sm text-brand-text placeholder:text-brand-faint focus:border-brand-accent focus:outline-none"
+          />
+          {status === "streaming" ? (
+            <button type="button" onClick={onStop} className="h-11 border border-brand-border px-4 font-mono text-[10px] uppercase tracking-[0.12em] text-brand-text">
+              Stop
+            </button>
+          ) : (
+            <button type="submit" disabled={!input.trim()} className="h-11 border border-brand-text bg-brand-text px-5 text-sm font-medium text-brand-bg transition-colors hover:border-brand-accent hover:bg-brand-accent disabled:pointer-events-none disabled:opacity-30">
+              Send
+            </button>
+          )}
+        </form>
+        <p className="mt-1.5 hidden font-mono text-[9px] uppercase tracking-[0.14em] text-brand-faint sm:block">
+          {mode === "build" ? "Build · describe a business, get a page concept" : "Explore · answers render as interface blocks"}
+        </p>
+      </div>
+    </section>
   );
 }

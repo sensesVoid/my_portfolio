@@ -16,7 +16,7 @@ test("overview states the offer and shows featured work", () => {
   render(<OverviewView repos={repos} />);
   expect(screen.getByRole("heading", { name: /websites that answer back/i })).toBeInTheDocument();
   expect(screen.getByText("sqac")).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: /try the playground/i })).toHaveAttribute("href", "/playground/");
+  expect(screen.getByRole("link", { name: /open the playground/i })).toHaveAttribute("href", "/playground/");
 });
 
 test("services lists the three offers and no prices", () => {
@@ -29,8 +29,8 @@ test("services lists the three offers and no prices", () => {
 
 test("about shows bio and quiet side door for AI VA inquiries", () => {
   render(<AboutView />);
-  expect(screen.getByRole("heading", { name: /about/i })).toBeInTheDocument();
-  expect(screen.getByText("Now I build generative UI websites for businesses.")).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: /systems that fail safely/i })).toBeInTheDocument();
+  expect(screen.getByText(/Now I build generative UI websites for businesses\./)).toBeInTheDocument();
   expect(screen.getByText("Also open to select AI VA or full-time roles — email me.")).toBeInTheDocument();
   expect(screen.getByRole("link", { name: /^email$/i })).toHaveAttribute("href", "mailto:geraldaton20@gmail.com");
 });
@@ -53,5 +53,5 @@ test("contact form submits to the existing endpoint", async () => {
 test("playground view renders chat interface pre-seeded with mode=explore", () => {
   render(<PlaygroundView />);
   expect(screen.getByRole("heading", { name: /describe it/i })).toBeInTheDocument();
-  expect(screen.getByText(/The chat is in/i)).toBeInTheDocument();
+  expect(screen.getByText(/The chat below is in/i)).toBeInTheDocument();
 });

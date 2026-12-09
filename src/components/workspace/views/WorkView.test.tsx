@@ -44,7 +44,7 @@ test("clicking a repo opens its detail with the readme excerpt", async () => {
 test("language filter narrows the list", async () => {
   const user = userEvent.setup();
   render(<WorkView repos={repos} />);
-  await user.selectOptions(screen.getByLabelText(/language/i), "Python");
+  await user.click(screen.getByRole("button", { name: "Python" }));
   expect(screen.getByText("sqac")).toBeInTheDocument();
   expect(screen.queryByText("jamukot")).not.toBeInTheDocument();
 });

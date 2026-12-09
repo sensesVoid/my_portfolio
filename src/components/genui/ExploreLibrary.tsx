@@ -19,8 +19,8 @@ export const ExploreView = defineComponent({
   description: "Root of an Explore answer. One short intro sentence, then the blocks that answer the question.",
   props: z.object({ intro: z.string(), blocks: z.array(Block) }),
   component: ({ props, renderNode }) => (
-    <div className="space-y-5">
-      <p className="text-sm text-brand-text">{props.intro}</p>
+    <div className="space-y-5 p-6 lg:p-8">
+      <p className="max-w-2xl text-sm leading-relaxed text-brand-text">{props.intro}</p>
       {renderNode(props.blocks)}
     </div>
   ),

@@ -6,11 +6,11 @@ import { PROFILE } from "../../data/profile";
 
 export function SkillGroupView({ title, skills }: { title: string; skills: string[] }) {
   return (
-    <section className="space-y-2">
-      <h3 className="font-mono text-[11px] uppercase tracking-wider text-brand-muted">{title}</h3>
-      <ul className="flex flex-wrap gap-2">
+    <section className="space-y-2.5">
+      <h3 className="font-mono text-[10px] uppercase tracking-[0.16em] text-brand-faint">{title}</h3>
+      <ul className="flex flex-wrap gap-1.5">
         {skills.map((skill) => (
-          <li key={skill} className="rounded-full border border-brand-border px-3 py-1 text-sm text-brand-text">{skill}</li>
+          <li key={skill} className="border border-brand-border px-2.5 py-1 text-xs text-brand-text">{skill}</li>
         ))}
       </ul>
     </section>
@@ -21,11 +21,11 @@ export function ServiceCardView({ offerId }: { offerId: string }) {
   const offer = PROFILE.offers.find((item) => item.id === offerId);
   if (!offer) return <p className="text-sm text-brand-muted">Service unavailable.</p>;
   return (
-    <article className="flex h-full flex-col rounded-lg border border-brand-border bg-brand-elevated p-4">
-      <h3 className="font-serif text-xl">{offer.name}</h3>
+    <article className="flex h-full flex-col border border-brand-border bg-brand-elevated p-5">
+      <h3 className="text-lg font-medium tracking-tight">{offer.name}</h3>
       <p className="mt-1 text-xs text-brand-muted">{offer.who}</p>
-      <p className="mt-3 flex-1 text-sm text-brand-muted">{offer.summary}</p>
-      <p className="mt-3 font-mono text-[11px] text-brand-accent">{offer.timeline}</p>
+      <p className="mt-3 flex-1 text-sm leading-relaxed text-brand-muted">{offer.summary}</p>
+      <p className="mt-4 border-t border-brand-border pt-3 font-mono text-[10px] uppercase tracking-[0.14em] text-brand-accent">{offer.timeline}</p>
     </article>
   );
 }
@@ -33,7 +33,7 @@ export function ServiceCardView({ offerId }: { offerId: string }) {
 export function ServiceGridView({ offerIds, title }: { offerIds: string[]; title?: string }) {
   return (
     <section className="space-y-3">
-      {title ? <h2 className="font-serif text-xl">{title}</h2> : null}
+      {title ? <h2 className="font-mono text-[10px] uppercase tracking-[0.16em] text-brand-accent">{title}</h2> : null}
       <div className="grid gap-3 sm:grid-cols-2">
         {offerIds.map((offerId) => <ServiceCardView key={offerId} offerId={offerId} />)}
       </div>
@@ -43,15 +43,13 @@ export function ServiceGridView({ offerIds, title }: { offerIds: string[]; title
 
 export function ProcessStepsView({ steps }: { steps: { title: string; body: string }[] }) {
   return (
-    <ol className="space-y-3">
+    <ol className="border-t border-brand-border">
       {steps.map((step, index) => (
-        <li key={step.title} className="flex gap-3">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-brand-accent/40 font-mono text-[11px] text-brand-accent">
-            {index + 1}
-          </span>
+        <li key={step.title} className="grid grid-cols-[40px_1fr] gap-3 border-b border-brand-border py-3">
+          <span className="font-mono text-[10px] text-brand-accent">0{index + 1}</span>
           <div>
-            <p className="text-sm text-brand-text">{step.title}</p>
-            <p className="text-sm text-brand-muted">{step.body}</p>
+            <p className="text-sm font-medium text-brand-text">{step.title}</p>
+            <p className="mt-0.5 text-sm leading-relaxed text-brand-muted">{step.body}</p>
           </div>
         </li>
       ))}
@@ -63,16 +61,20 @@ export function FitBriefView({ fit, headline, body, nextStep }: {
   fit: "strong" | "partial" | "weak"; headline: string; body: string; nextStep: string;
 }) {
   const tone = {
-    strong: "border-brand-success/50 text-brand-success",
-    partial: "border-brand-warning/50 text-brand-warning",
-    weak: "border-border text-brand-muted",
+    strong: "border-brand-success",
+    partial: "border-brand-warning",
+    weak: "border-brand-border",
   }[fit];
-  const [borderClass, textClass] = tone.split(" ");
+  const label = {
+    strong: "text-brand-success",
+    partial: "text-brand-warning",
+    weak: "text-brand-muted",
+  }[fit];
   return (
-    <article className={`rounded-lg border bg-brand-elevated p-4 ${borderClass}`}>
-      <p className={`font-mono text-[11px] uppercase tracking-wider ${textClass}`}>{fit} fit</p>
-      <h3 className="mt-1 font-serif text-xl">{headline}</h3>
-      <p className="mt-2 text-sm text-brand-muted">{body}</p>
+    <article className={`border-l-2 bg-brand-elevated py-4 pl-4 pr-5 ${tone}`}>
+      <p className={`font-mono text-[10px] uppercase tracking-[0.16em] ${label}`}>{fit} fit</p>
+      <h3 className="mt-1.5 text-xl font-medium tracking-tight">{headline}</h3>
+      <p className="mt-2 text-sm leading-relaxed text-brand-muted">{body}</p>
       <p className="mt-3 text-sm text-brand-text">{nextStep}</p>
     </article>
   );
@@ -80,11 +82,11 @@ export function FitBriefView({ fit, headline, body, nextStep }: {
 
 export function StatRowView({ stats }: { stats: { label: string; value: string }[] }) {
   return (
-    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <dl className="grid grid-cols-2 gap-px border border-brand-border bg-brand-border sm:grid-cols-4">
       {stats.map((stat) => (
-        <div key={stat.label} className="rounded-lg border border-brand-border p-3">
-          <dt className="font-mono text-[11px] text-brand-muted">{stat.label}</dt>
-          <dd className="mt-1 font-serif text-2xl text-brand-text">{stat.value}</dd>
+        <div key={stat.label} className="bg-brand-elevated p-4">
+          <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-brand-faint">{stat.label}</dt>
+          <dd className="mt-1.5 text-2xl font-medium tracking-tight text-brand-text">{stat.value}</dd>
         </div>
       ))}
     </dl>
@@ -92,23 +94,23 @@ export function StatRowView({ stats }: { stats: { label: string; value: string }
 }
 
 export function CalloutView({ tone, title, body }: { tone: "info" | "warn" | "success"; title: string; body: string }) {
-  const color = { info: "border-brand-accent/50", warn: "border-brand-warning/50", success: "border-brand-success/50" }[tone];
+  const color = { info: "border-brand-accent", warn: "border-brand-warning", success: "border-brand-success" }[tone];
   return (
-    <aside className={`rounded-lg border bg-brand-elevated p-4 ${color}`}>
+    <aside className={`border-l-2 bg-brand-elevated py-3 pl-4 pr-4 ${color}`}>
       <p className="text-sm font-medium text-brand-text">{title}</p>
-      <p className="mt-1 text-sm text-brand-muted">{body}</p>
+      <p className="mt-1 text-sm leading-relaxed text-brand-muted">{body}</p>
     </aside>
   );
 }
 
 export function ContactCardView({ reason }: { reason?: string }) {
   return (
-    <section className="rounded-lg border border-brand-accent/40 bg-brand-elevated p-5">
-      <h3 className="font-serif text-2xl">Let's build it.</h3>
-      {reason ? <p className="mt-2 text-sm text-brand-muted">{reason}</p> : null}
-      <div className="mt-4 flex flex-wrap gap-3 text-sm">
-        <a href="/contact/" className="rounded-md bg-brand-accent px-3 py-2 font-medium text-brand-bg">Start a project</a>
-        <a href={`mailto:${PROFILE.email}`} className="rounded-md border border-brand-border px-3 py-2 text-brand-text">{PROFILE.email}</a>
+    <section className="border border-brand-text bg-brand-text p-6 text-brand-bg">
+      <h3 className="text-2xl font-medium tracking-tight">Let's build it.</h3>
+      {reason ? <p className="mt-2 max-w-xl text-sm leading-relaxed text-brand-bg/70">{reason}</p> : null}
+      <div className="mt-5 flex flex-wrap gap-3 text-sm">
+        <a href="/contact/" className="border border-brand-bg bg-brand-bg px-4 py-2 font-medium text-brand-text transition-colors hover:border-brand-accent hover:bg-brand-accent">Start a project</a>
+        <a href={`mailto:${PROFILE.email}`} className="border border-brand-bg/30 px-4 py-2 text-brand-bg transition-colors hover:border-brand-bg">{PROFILE.email}</a>
       </div>
     </section>
   );
@@ -116,17 +118,17 @@ export function ContactCardView({ reason }: { reason?: string }) {
 
 export function ComparisonTableView({ columns, rows }: { columns: string[]; rows: { label: string; values: string[] }[] }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-brand-border">
+    <div className="overflow-x-auto border border-brand-border">
       <table className="w-full text-left text-sm">
-        <thead className="bg-brand-elevated font-mono text-[11px] uppercase tracking-wider text-brand-muted">
+        <thead className="border-b border-brand-border bg-brand-elevated font-mono text-[10px] uppercase tracking-[0.12em] text-brand-faint">
           <tr>
             <th scope="col" className="p-3"> </th>
-            {columns.map((column) => <th key={column} scope="col" className="p-3">{column}</th>)}
+            {columns.map((column) => <th key={column} scope="col" className="p-3 font-normal">{column}</th>)}
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.label} className="border-t border-brand-border">
+            <tr key={row.label} className="border-t border-brand-border first:border-0">
               <th scope="row" className="p-3 font-normal text-brand-muted">{row.label}</th>
               {row.values.map((value, index) => <td key={index} className="p-3 text-brand-text">{value}</td>)}
             </tr>

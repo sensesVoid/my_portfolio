@@ -13,10 +13,10 @@ const safeHref = z.string().refine(
 export function SiteNavView({ businessName, links }: { businessName: string; links: { label: string; href: string }[] }) {
   return (
     <nav className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--page-border)] pb-4">
-      <span className="font-serif text-lg text-[var(--page-text)]">{businessName}</span>
-      <ul className="flex gap-4 text-sm text-[var(--page-muted)]">
+      <span className="text-sm font-medium tracking-tight text-[var(--page-text)]">{businessName}</span>
+      <ul className="flex gap-5 text-xs text-[var(--page-muted)]">
         {links.map((link) => (
-          <li key={link.label}><a href={link.href} className="hover:text-[var(--page-text)]">{link.label}</a></li>
+          <li key={link.label}><a href={link.href} className="transition-colors hover:text-[var(--page-text)]">{link.label}</a></li>
         ))}
       </ul>
     </nav>
@@ -27,13 +27,13 @@ export function HeroView({ businessName, eyebrow, headline, subhead, ctaLabel }:
   businessName: string; eyebrow?: string; headline: string; subhead: string; ctaLabel: string;
 }) {
   return (
-    <header className="space-y-4 py-6">
-      {eyebrow ? <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--page-accent)]">{eyebrow}</p> : null}
-      <h1 className="max-w-2xl font-serif text-4xl leading-tight text-[var(--page-text)]">{headline}</h1>
-      <p className="max-w-xl text-[var(--page-muted)]">{subhead}</p>
+    <header className="py-10">
+      {eyebrow ? <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--page-accent)]">{eyebrow}</p> : null}
+      <h1 className="mt-4 max-w-2xl text-4xl font-medium leading-[1.02] tracking-[-0.04em] text-[var(--page-text)] lg:text-5xl">{headline}</h1>
+      <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[var(--page-muted)]">{subhead}</p>
       <button type="button" onClick={() => openBrief({ businessName, summary: subhead })}
-        className="rounded-md bg-[var(--page-accent)] px-4 py-2 text-sm font-medium text-[var(--page-bg)]">
-        {ctaLabel}
+        className="mt-6 inline-flex items-center gap-2 bg-[var(--page-accent)] px-5 py-2.5 text-sm font-medium text-[var(--page-bg)] transition-opacity hover:opacity-90">
+        {ctaLabel} <span aria-hidden="true">→</span>
       </button>
     </header>
   );
@@ -41,11 +41,12 @@ export function HeroView({ businessName, eyebrow, headline, subhead, ctaLabel }:
 
 export function FeatureGridView({ features }: { features: { title: string; body: string }[] }) {
   return (
-    <section className="grid gap-4 py-6 sm:grid-cols-3">
-      {features.map((feature) => (
-        <article key={feature.title} className="rounded-lg border border-[var(--page-border)] p-4">
-          <h3 className="font-serif text-lg text-[var(--page-text)]">{feature.title}</h3>
-          <p className="mt-2 text-sm text-[var(--page-muted)]">{feature.body}</p>
+    <section className="grid gap-6 py-8 sm:grid-cols-3">
+      {features.map((feature, index) => (
+        <article key={feature.title} className="border-t border-[var(--page-text)] pt-3">
+          <p className="font-mono text-[10px] text-[var(--page-accent)]">0{index + 1}</p>
+          <h3 className="mt-2 text-base font-medium tracking-tight text-[var(--page-text)]">{feature.title}</h3>
+          <p className="mt-1.5 text-sm leading-relaxed text-[var(--page-muted)]">{feature.body}</p>
         </article>
       ))}
     </section>
@@ -57,8 +58,8 @@ export function MetricsRowView({ metrics }: { metrics: { label: string; value: s
     <dl className="grid grid-cols-3 gap-4 border-y border-[var(--page-border)] py-6">
       {metrics.map((metric) => (
         <div key={metric.label}>
-          <dt className="font-mono text-[11px] text-[var(--page-muted)]">{metric.label}</dt>
-          <dd className="mt-1 font-serif text-3xl text-[var(--page-text)]">{metric.value}</dd>
+          <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--page-muted)]">{metric.label}</dt>
+          <dd className="mt-1 text-3xl font-medium tracking-tight text-[var(--page-text)]">{metric.value}</dd>
         </div>
       ))}
     </dl>
@@ -67,14 +68,14 @@ export function MetricsRowView({ metrics }: { metrics: { label: string; value: s
 
 export function ProcessSectionView({ title, steps }: { title: string; steps: { title: string; body: string }[] }) {
   return (
-    <section className="space-y-4 py-6">
-      <h2 className="font-serif text-2xl text-[var(--page-text)]">{title}</h2>
-      <ol className="grid gap-4 sm:grid-cols-3">
+    <section className="py-8">
+      <h2 className="text-2xl font-medium tracking-tight text-[var(--page-text)]">{title}</h2>
+      <ol className="mt-5 grid gap-6 sm:grid-cols-3">
         {steps.map((step, index) => (
-          <li key={step.title}>
-            <p className="font-mono text-[11px] text-[var(--page-accent)]">0{index + 1}</p>
-            <h3 className="mt-1 text-sm font-medium text-[var(--page-text)]">{step.title}</h3>
-            <p className="mt-1 text-sm text-[var(--page-muted)]">{step.body}</p>
+          <li key={step.title} className="border-t border-[var(--page-border)] pt-3">
+            <p className="font-mono text-[10px] text-[var(--page-accent)]">0{index + 1}</p>
+            <h3 className="mt-1.5 text-sm font-medium text-[var(--page-text)]">{step.title}</h3>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--page-muted)]">{step.body}</p>
           </li>
         ))}
       </ol>
@@ -84,13 +85,13 @@ export function ProcessSectionView({ title, steps }: { title: string; steps: { t
 
 export function PricingTableView({ tiers }: { tiers: { name: string; price: string; features: string[] }[] }) {
   return (
-    <section className="grid gap-4 py-6 sm:grid-cols-3">
+    <section className="grid gap-6 py-8 sm:grid-cols-3">
       {tiers.map((tier) => (
-        <article key={tier.name} className="rounded-lg border border-[var(--page-border)] p-4">
-          <h3 className="font-serif text-lg text-[var(--page-text)]">{tier.name}</h3>
-          <p className="mt-1 font-mono text-[11px] text-[var(--page-accent)]">{tier.price}</p>
-          <ul className="mt-3 space-y-1 text-sm text-[var(--page-muted)]">
-            {tier.features.map((feature) => <li key={feature}>— {feature}</li>)}
+        <article key={tier.name} className="border border-[var(--page-border)] p-5">
+          <h3 className="text-base font-medium tracking-tight text-[var(--page-text)]">{tier.name}</h3>
+          <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--page-accent)]">{tier.price}</p>
+          <ul className="mt-4 space-y-1.5 border-t border-[var(--page-border)] pt-3 text-sm text-[var(--page-muted)]">
+            {tier.features.map((feature) => <li key={feature} className="flex gap-2"><span className="text-[var(--page-accent)]">+</span>{feature}</li>)}
           </ul>
         </article>
       ))}
@@ -100,11 +101,14 @@ export function PricingTableView({ tiers }: { tiers: { name: string; price: stri
 
 export function FAQView({ items }: { items: { question: string; answer: string }[] }) {
   return (
-    <section className="space-y-2 py-6">
+    <section className="border-t border-[var(--page-border)] py-8">
       {items.map((item) => (
-        <details key={item.question} className="rounded-lg border border-[var(--page-border)] p-4">
-          <summary className="cursor-pointer text-sm font-medium text-[var(--page-text)]">{item.question}</summary>
-          <p className="mt-2 text-sm text-[var(--page-muted)]">{item.answer}</p>
+        <details key={item.question} className="group border-b border-[var(--page-border)]">
+          <summary className="flex cursor-pointer items-center justify-between gap-4 py-4 text-sm font-medium text-[var(--page-text)]">
+            {item.question}
+            <span className="font-mono text-[var(--page-muted)] transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+          </summary>
+          <p className="max-w-xl pb-4 text-sm leading-relaxed text-[var(--page-muted)]">{item.answer}</p>
         </details>
       ))}
     </section>
@@ -115,12 +119,12 @@ export function CTASectionView({ businessName, headline, body, ctaLabel }: {
   businessName: string; headline: string; body: string; ctaLabel: string;
 }) {
   return (
-    <section className="space-y-3 border-t border-[var(--page-border)] py-8">
-      <h2 className="font-serif text-3xl text-[var(--page-text)]">{headline}</h2>
-      <p className="max-w-xl text-[var(--page-muted)]">{body}</p>
+    <section className="my-8 bg-[var(--page-text)] px-6 py-8 text-[var(--page-bg)]">
+      <h2 className="max-w-xl text-2xl font-medium leading-tight tracking-[-0.03em]">{headline}</h2>
+      <p className="mt-3 max-w-lg text-sm leading-relaxed opacity-70">{body}</p>
       <button type="button" onClick={() => openBrief({ businessName, summary: body })}
-        className="rounded-md bg-[var(--page-accent)] px-4 py-2 text-sm font-medium text-[var(--page-bg)]">
-        {ctaLabel}
+        className="mt-5 inline-flex items-center gap-2 bg-[var(--page-accent)] px-5 py-2.5 text-sm font-medium text-[var(--page-bg)] transition-opacity hover:opacity-90">
+        {ctaLabel} <span aria-hidden="true">→</span>
       </button>
     </section>
   );
@@ -128,21 +132,21 @@ export function CTASectionView({ businessName, headline, body, ctaLabel }: {
 
 export function SiteFooterView({ businessName }: { businessName: string }) {
   return (
-    <footer className="flex flex-wrap justify-between gap-2 border-t border-[var(--page-border)] py-6 font-mono text-[11px] text-[var(--page-muted)]">
+    <footer className="flex flex-wrap justify-between gap-2 border-t border-[var(--page-border)] py-5 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--page-muted)]">
       <span>{businessName}</span>
-      <span>Concept generated with OpenUI</span>
+      <span>Concept · OpenUI</span>
     </footer>
   );
 }
 
 export function BriefFormView({ businessName, summary }: { businessName: string; summary: string }) {
   return (
-    <section className="rounded-lg border border-[var(--page-accent)] p-5">
-      <h2 className="font-serif text-xl text-[var(--page-text)]">Want this built for real?</h2>
-      <p className="mt-1 text-sm text-[var(--page-muted)]">Send Gerald the brief and get a reply within one business day.</p>
+    <section className="border border-[var(--page-accent)] p-5">
+      <h2 className="text-xl font-medium tracking-tight text-[var(--page-text)]">Want this built for real?</h2>
+      <p className="mt-1 text-sm leading-relaxed text-[var(--page-muted)]">Send Gerald the brief and get a reply within one business day.</p>
       <button type="button" onClick={() => openBrief({ businessName, summary })}
-        className="mt-3 rounded-md bg-[var(--page-accent)] px-4 py-2 text-sm font-medium text-[var(--page-bg)]">
-        Want this built for real?
+        className="mt-4 inline-flex items-center gap-2 bg-[var(--page-accent)] px-5 py-2.5 text-sm font-medium text-[var(--page-bg)] transition-opacity hover:opacity-90">
+        Start the brief <span aria-hidden="true">→</span>
       </button>
     </section>
   );

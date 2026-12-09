@@ -65,29 +65,29 @@ test("a generated view takes over the stage and can be closed", async () => {
 
 test("the about section renders AboutView", async () => {
   render(<Workspace section="about" repos={[]} />);
-  await waitFor(() => expect(screen.getByRole("heading", { name: /about/i })).toBeInTheDocument());
+  await waitFor(() => expect(screen.getByRole("heading", { name: /systems that fail safely/i })).toBeInTheDocument());
   await waitFor(() => expect(screen.getByText(/^I build AI systems/)).toBeInTheDocument());
 });
 
 test("the work section renders WorkView", () => {
   render(<Workspace section="work" repos={[]} />);
-  expect(screen.getByText("Featured work")).toBeInTheDocument();
+  expect(screen.getByText("Featured")).toBeInTheDocument();
 });
 
 test("the services section renders ServicesView", async () => {
   render(<Workspace section="services" repos={[]} />);
-  await waitFor(() => expect(screen.getByRole("heading", { name: "Services" })).toBeInTheDocument());
+  await waitFor(() => expect(screen.getByRole("heading", { name: /three ways/i })).toBeInTheDocument());
 });
 
 test("the contact section renders ContactView", async () => {
   render(<Workspace section="contact" repos={[]} />);
-  await waitFor(() => expect(screen.getByRole("heading", { name: /contact/i })).toBeInTheDocument());
+  await waitFor(() => expect(screen.getByRole("heading", { name: /tell me what you're building/i })).toBeInTheDocument());
 });
 
 test("the playground section renders PlaygroundView", () => {
   render(<Workspace section="playground" repos={[]} />);
   expect(screen.getByRole("heading", { name: /describe it/i })).toBeInTheDocument();
-  expect(screen.getByText(/The chat is in/i)).toBeInTheDocument();
+  expect(screen.getByText(/The chat below is in/i)).toBeInTheDocument();
 });
 
 test("opens and closes the mobile chat sheet", async () => {

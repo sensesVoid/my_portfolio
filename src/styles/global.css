@@ -1,34 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,700;0,900;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
-
 :root {
-  --font-display: 'Playfair Display', Georgia, serif;
-  --font-body: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
 [data-theme="studio"] {
-  --page-bg: #0e0e12;
-  --page-text: #f2f2f5;
-  --page-muted: #9a9aa8;
-  --page-border: #26262e;
-  --page-accent: #d4a017;
+  --page-bg: #111110;
+  --page-text: #f4f1ea;
+  --page-muted: #a8a296;
+  --page-border: #2e2c28;
+  --page-accent: #ff6b4a;
 }
 
 [data-theme="paper"] {
-  --page-bg: #f7f3ea;
-  --page-text: #1b1a17;
-  --page-muted: #5c574d;
-  --page-border: #d8d0bf;
-  --page-accent: #9a6b00;
+  --page-bg: #f3f1eb;
+  --page-text: #14130f;
+  --page-muted: #6b675d;
+  --page-border: #d9d4c7;
+  --page-accent: #d9482b;
 }
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
   }
   html {
     scroll-behavior: smooth;
@@ -36,19 +37,19 @@
   body {
     @apply bg-brand-bg text-brand-text antialiased;
     font-family: var(--font-body);
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
   ::selection {
-    @apply bg-brand-accent/30 text-brand-text;
+    @apply bg-brand-accent/20 text-brand-text;
   }
   :focus-visible {
     @apply outline-none ring-2 ring-brand-accent ring-offset-2 ring-offset-brand-bg;
   }
   h1, h2, h3, h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.035em;
+    font-weight: 500;
   }
 }
 
@@ -60,22 +61,22 @@
     @apply py-20 sm:py-28 lg:py-36;
   }
   .card {
-    @apply bg-brand-elevated border border-brand-border rounded-lg;
+    @apply border border-brand-border bg-brand-elevated;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-md bg-brand-accent px-6 py-3 text-sm font-medium text-brand-bg transition-colors hover:bg-brand-accent-hover focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 focus:ring-offset-brand-bg;
+    @apply inline-flex items-center justify-center gap-2 border border-brand-text bg-brand-text px-5 py-2.5 text-sm font-medium text-brand-bg transition-colors hover:border-brand-accent hover:bg-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 focus:ring-offset-brand-bg;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center rounded-md border border-brand-border bg-transparent px-6 py-3 text-sm font-medium text-brand-text transition-colors hover:border-brand-accent hover:text-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 focus:ring-offset-brand-bg;
+    @apply inline-flex items-center justify-center gap-2 border border-brand-border bg-transparent px-5 py-2.5 text-sm font-medium text-brand-text transition-colors hover:border-brand-text hover:text-brand-text focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 focus:ring-offset-brand-bg;
   }
   .badge {
-    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+    @apply inline-flex items-center gap-1.5 border border-brand-border px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em];
   }
   .badge-available {
-    @apply bg-brand-available/15 text-brand-available border border-brand-available/30;
+    @apply border-brand-available/30 bg-brand-available/10 text-brand-available;
   }
   .link {
-    @apply text-brand-accent hover:text-brand-accent-hover transition-colors underline-offset-4 hover:underline;
+    @apply text-brand-accent transition-colors hover:text-brand-accent-hover underline decoration-brand-accent/30 underline-offset-4 hover:decoration-brand-accent;
   }
   .font-display {
     font-family: var(--font-display);
@@ -83,11 +84,17 @@
   .font-body {
     font-family: var(--font-body);
   }
+  .font-serif {
+    font-family: var(--font-serif);
+  }
   .font-mono {
     font-family: var(--font-mono);
   }
   .eyebrow {
-    @apply font-mono text-xs uppercase tracking-[0.2em] text-brand-muted;
+    @apply font-mono text-[10px] uppercase tracking-[0.18em] text-brand-muted;
+  }
+  .rule {
+    @apply border-brand-border;
   }
 }
 

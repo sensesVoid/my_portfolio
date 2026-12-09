@@ -33,7 +33,7 @@ test("brief form opens the modal with the business name", async () => {
   const handler = vi.fn();
   window.addEventListener(OPEN_BRIEF_EVENT, handler);
   render(<BriefFormView businessName="Lisbon Roastery" summary="Coffee subscription" />);
-  await userEvent.click(screen.getByRole("button", { name: /want this built/i }));
+  await userEvent.click(screen.getByRole("button", { name: /start the brief/i }));
   expect(handler).toHaveBeenCalledOnce();
   expect((handler.mock.calls[0][0] as CustomEvent).detail.businessName).toBe("Lisbon Roastery");
   window.removeEventListener(OPEN_BRIEF_EVENT, handler);
