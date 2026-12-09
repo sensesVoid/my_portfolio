@@ -2,6 +2,7 @@
 // src/layouts/CaseStudyLayout.astro
 import "../styles/global.css";
 import SEO from "@/components/SEO.astro";
+import ThemeScript from "@/components/ThemeScript.astro";
 
 interface Props {
   title: string;
@@ -17,7 +18,8 @@ const { title, description, github } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
-    <meta name="theme-color" content="#F3F1EB" />
+    <meta name="theme-color" content="#EFE6D0" />
+    <ThemeScript />
     <SEO title={`${title} — Gerald B. Aton`} description={description} />
   </head>
   <body class="min-h-screen bg-brand-bg text-brand-text">
@@ -25,7 +27,10 @@ const { title, description, github } = Astro.props;
       <div class="mx-auto flex max-w-3xl items-center justify-between gap-4 px-6 py-3">
         <a href="/work/" class="font-mono text-[10px] uppercase tracking-[0.14em] text-brand-muted hover:text-brand-text">← All work</a>
         <a href="/" class="text-sm font-medium tracking-tight">Gerald B. Aton</a>
-        <a href="/contact/" class="bg-brand-text px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-brand-bg transition-colors hover:bg-brand-accent">Start a project</a>
+        <span class="flex items-center gap-2">
+          <button id="theme-toggle" type="button" aria-label="Switch to dark mode" class="border border-brand-border px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-brand-muted transition-colors hover:border-brand-text hover:text-brand-text">Dark</button>
+          <a href="/contact/" class="bg-brand-text px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-brand-bg transition-colors hover:bg-brand-accent">Start a project</a>
+        </span>
       </div>
     </header>
     <main class="mx-auto max-w-3xl px-6 py-12">
@@ -43,5 +48,29 @@ const { title, description, github } = Astro.props;
         <a href="/work/" class="hover:text-brand-text">Back to work</a>
       </div>
     </footer>
+    <script is:inline>
+      (function () {
+        var btn = document.getElementById('theme-toggle');
+        if (!btn) return;
+        function sync() {
+          var dark = document.documentElement.dataset.theme === 'dark';
+          btn.textContent = dark ? 'Light' : 'Dark';
+          btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+          btn.setAttribute('aria-pressed', String(dark));
+        }
+        sync();
+        btn.addEventListener('click', function () {
+          var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+          var root = document.documentElement;
+          root.dataset.theme = next;
+          root.classList.toggle('dark', next === 'dark');
+          root.style.colorScheme = next;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', next === 'dark' ? '#171410' : '#EFE6D0');
+          try { localStorage.setItem('gerald-theme', next); } catch (e) {}
+          sync();
+        });
+      })();
+    </script>
   </body>
 </html>

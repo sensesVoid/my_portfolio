@@ -3,8 +3,14 @@
 import { useState } from "react";
 import { PROFILE } from "../../data/profile";
 import { SECTIONS, type SectionId } from "./sections";
+import { ThemeToggle, type ThemeName } from "./ThemeToggle";
 
-export function MobileBar({ active, onOpenChat }: { active: SectionId; onOpenChat: () => void }) {
+export function MobileBar({ active, onOpenChat, theme, onToggleTheme }: {
+  active: SectionId;
+  onOpenChat: () => void;
+  theme: ThemeName;
+  onToggleTheme: () => void;
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
     <header className="relative z-30 border-b border-brand-border bg-brand-bg lg:hidden">
@@ -24,15 +30,18 @@ export function MobileBar({ active, onOpenChat }: { active: SectionId; onOpenCha
           <span className="text-sm font-medium">{PROFILE.name}</span>
         </a>
 
-        <button
-          type="button"
-          onClick={onOpenChat}
-          aria-label="Open chat"
-          aria-controls="chat-panel"
-          className="font-mono text-[11px] uppercase tracking-[0.16em] text-brand-accent"
-        >
-          Chat
-        </button>
+        <span className="flex items-center gap-3">
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} className="px-2 py-1" />
+          <button
+            type="button"
+            onClick={onOpenChat}
+            aria-label="Open chat"
+            aria-controls="chat-panel"
+            className="font-mono text-[11px] uppercase tracking-[0.16em] text-brand-accent"
+          >
+            Chat
+          </button>
+        </span>
       </div>
 
       <nav id="mobile-menu" aria-label="Mobile sections" hidden={!menuOpen} className="border-t border-brand-border px-4 py-2">

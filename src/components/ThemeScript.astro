@@ -1,16 +1,20 @@
 ---
-// Inline script to prevent FOUC - runs before body renders
+// Inline script — runs before first paint to avoid a theme flash.
+// Stored choice wins; otherwise follows the OS preference.
 ---
 <script is:inline>
-  (function() {
+  (function () {
     try {
-      var theme = localStorage.getItem('theme');
-      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (theme === 'dark' || (!theme && prefersDark)) {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
+      var saved = localStorage.getItem('gerald-theme');
+      var theme = saved === 'dark' || saved === 'light'
+        ? saved
+        : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      var root = document.documentElement;
+      root.dataset.theme = theme;
+      root.classList.toggle('dark', theme === 'dark');
+      root.style.colorScheme = theme;
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#171410' : '#EFE6D0');
     } catch (e) {}
   })();
 </script>

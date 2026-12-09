@@ -123,7 +123,7 @@ export function WorkView({ repos }: { repos: Repo[] }) {
 
       {detail ? (
         <>
-          <button type="button" aria-label="Close detail" onClick={() => setSelected(null)} className="fixed inset-0 z-30 bg-brand-text/20" />
+          <button type="button" aria-label="Close detail" onClick={() => setSelected(null)} className="fixed inset-0 z-30 bg-black/30" />
           <aside aria-label="Repository detail" className="fixed inset-x-0 bottom-0 z-40 max-h-[72vh] overflow-y-auto border-t border-brand-border bg-brand-elevated p-5 xl:inset-y-0 xl:left-auto xl:right-0 xl:max-h-none xl:w-[380px] xl:border-l xl:border-t-0">
           <div className="flex items-start justify-between gap-3 border-b border-brand-border pb-3">
             <div>

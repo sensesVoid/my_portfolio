@@ -1,6 +1,6 @@
 "use client";
 
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { PROFILE } from "../../data/profile";
 import type { Repo } from "../../lib/repos";
 import { BriefModal } from "./BriefModal";
@@ -8,6 +8,7 @@ import { ChatPanel } from "./ChatPanel";
 import { MobileBar } from "./MobileBar";
 import { Sidebar } from "./Sidebar";
 import { Stage } from "./Stage";
+import { ThemeToggle, applyTheme, type ThemeName } from "./ThemeToggle";
 import { useChat } from "./useChat";
 import type { ChatMode, SectionId } from "./sections";
 
@@ -25,7 +26,19 @@ export function Workspace({
   const [mode, setMode] = useState<ChatMode>(section === "playground" ? "build" : "explore");
   const [generation, setGeneration] = useState(0);
   const [chatOpen, setChatOpen] = useState(false);
+  const [theme, setTheme] = useState<ThemeName>("light");
   const chat = useChat({ mode, apiUrl });
+
+  // The blocking ThemeScript sets data-theme before paint; mirror it into state.
+  useEffect(() => {
+    setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+  }, []);
+
+  function toggleTheme() {
+    const next: ThemeName = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    applyTheme(next);
+  }
 
   async function send(text: string) {
     setGeneration((value) => value + 1);
@@ -39,7 +52,7 @@ export function Workspace({
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-brand-bg text-brand-text">
-      <MobileBar active={section} onOpenChat={() => setChatOpen(true)} />
+      <MobileBar active={section} onOpenChat={() => setChatOpen(true)} theme={theme} onToggleTheme={toggleTheme} />
 
       <header className="hidden h-14 shrink-0 items-center justify-between border-b border-brand-border px-5 lg:flex">
         <a href="/" className="flex items-center gap-3">
@@ -48,6 +61,7 @@ export function Workspace({
           <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-brand-muted">{PROFILE.role}</span>
         </a>
         <div className="flex items-center gap-6">
+          <ThemeToggle theme={theme} onToggle={toggleTheme} />
           <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-brand-muted">
             <span className="h-1.5 w-1.5 bg-brand-available" aria-hidden="true" />
             {PROFILE.availability}

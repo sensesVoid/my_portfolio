@@ -60,7 +60,7 @@ export function BriefModal() {
   const field = "mt-1 w-full border border-brand-border bg-brand-elevated px-3 py-2 text-sm text-brand-text placeholder:text-brand-faint focus:border-brand-accent focus:outline-none";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-text/40 p-4 backdrop-blur-sm" onClick={() => setSeed(null)}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" onClick={() => setSeed(null)}>
       <div
         role="dialog"
         aria-modal="true"

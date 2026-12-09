@@ -9,21 +9,52 @@
   --font-body: 'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Light — warm cream paper (RGB triplets so Tailwind opacity modifiers work) */
+  --brand-bg: 239 230 208;
+  --brand-elevated: 247 240 224;
+  --brand-border: 214 200 170;
+  --brand-faint: 158 145 118;
+  --brand-text: 28 25 18;
+  --brand-muted: 107 97 76;
+  --brand-accent: 217 72 43;
+  --brand-accent-hover: 185 58 32;
+  --brand-accent-light: 242 179 163;
+  --brand-success: 47 107 79;
+  --brand-warning: 180 83 9;
+  --brand-available: 47 107 79;
+}
+
+/* Dark — warm charcoal, same paper in negative */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --brand-bg: 23 20 16;
+  --brand-elevated: 34 30 24;
+  --brand-border: 60 52 41;
+  --brand-faint: 140 130 114;
+  --brand-text: 240 234 217;
+  --brand-muted: 171 160 138;
+  --brand-accent: 255 107 74;
+  --brand-accent-hover: 255 140 110;
+  --brand-accent-light: 122 58 40;
+  --brand-success: 95 180 131;
+  --brand-warning: 226 166 90;
+  --brand-available: 95 180 131;
 }
 
 [data-theme="studio"] {
-  --page-bg: #111110;
-  --page-text: #f4f1ea;
-  --page-muted: #a8a296;
-  --page-border: #2e2c28;
+  --page-bg: #171410;
+  --page-text: #f0ead9;
+  --page-muted: #aba08a;
+  --page-border: #3c3429;
   --page-accent: #ff6b4a;
 }
 
 [data-theme="paper"] {
-  --page-bg: #f3f1eb;
-  --page-text: #14130f;
-  --page-muted: #6b675d;
-  --page-border: #d9d4c7;
+  --page-bg: #efe6d0;
+  --page-text: #1c1912;
+  --page-muted: #6b614c;
+  --page-border: #d6c8aa;
   --page-accent: #d9482b;
 }
 
