@@ -9,8 +9,8 @@ export type Mode = "explore" | "build";
 // Demo guardrails, sized so a visitor can explore and iterate on a concept
 // without hitting a wall, while keeping the free Workers AI tier in budget.
 const LIMITS = {
-  explore: { hour: 20, day: 80, globalDay: 400 },
-  build: { hour: 6, day: 20, globalDay: 80 },
+  explore: { hour: 30, day: 120, globalDay: 500 },
+  build: { hour: 20, day: 60, globalDay: 120 },
 } as const;
 
 export async function consume(kv: KVLike, key: string, limit: number, ttlSeconds: number) {
