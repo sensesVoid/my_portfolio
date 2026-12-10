@@ -9,7 +9,7 @@ export function LanguageBarView({ languages }: { languages: { name: string; perc
   return (
     <div className="space-y-1.5">
       <div className="flex h-1.5 overflow-hidden bg-brand-border">
-        {languages.map((language) => (
+        {(languages ?? []).map((language) => (
           <span
             key={language.name}
             title={`${language.name} ${language.percent}%`}
@@ -19,7 +19,7 @@ export function LanguageBarView({ languages }: { languages: { name: string; perc
         ))}
       </div>
       <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-brand-muted">
-        {languages.map((language) => `${language.name} ${language.percent}%`).join(" · ")}
+        {(languages ?? []).map((language) => `${language.name} ${language.percent}%`).join(" · ")}
       </p>
     </div>
   );
@@ -59,7 +59,7 @@ export function RepoGridView({ slugs, title }: { slugs: string[]; title?: string
     <section className="space-y-3">
       {title ? <h2 className="font-mono text-[10px] uppercase tracking-[0.16em] text-brand-accent">{title}</h2> : null}
       <div className="grid gap-3 sm:grid-cols-2">
-        {slugs.map((slug) => <RepoCardView key={slug} slug={slug} />)}
+        {(slugs ?? []).map((slug) => <RepoCardView key={slug} slug={slug} />)}
       </div>
     </section>
   );

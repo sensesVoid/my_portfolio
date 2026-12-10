@@ -8,38 +8,68 @@ import { RepoDataProvider } from "../genui/RepoData";
 import type { Repo } from "../../lib/repos";
 import type { ChatMode } from "./sections";
 
-type ParseError = { message?: string };
+type RenderError = { source?: string; code?: string; message?: string; component?: string };
+
+// The parser reports excess arguments as a warning and still renders the node.
+// Those should not trigger a repair or claim that the view failed.
+const WARNING_CODES = new Set(["excess-args"]);
+
+function needsRepair(errors: RenderError[]): boolean {
+  return errors.some((error) => !WARNING_CODES.has(error.code ?? ""));
+}
 
 export function GeneratedCanvas({
-  mode, response, isStreaming, repos, generation, onBack, onDelete, onRegenerate, onRepair,
+  mode, response, isStreaming, repos, onBack, onDelete, onRegenerate, onRepair,
 }: {
   mode: ChatMode;
   response: string;
   isStreaming: boolean;
   repos: Repo[];
-  generation: number;
   onBack: () => void;
   onDelete: () => void;
   onRegenerate: () => void;
-  onRepair: (invalid: string, error: string) => void;
+  onRepair: (invalid: string, error: string) => void | Promise<void>;
 }) {
-  const [errors, setErrors] = useState<ParseError[]>([]);
-  const [repairing, setRepairing] = useState(false);
+  const [errors, setErrors] = useState<RenderError[]>([]);
+  const [repairState, setRepairState] = useState<"idle" | "working" | "done">("idle");
+  const [hasContent, setHasContent] = useState(false);
+  const [measured, setMeasured] = useState(false);
   const headingRef = useRef<HTMLParagraphElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
 
+  // The canvas is keyed by generation in Workspace, so every new prompt starts
+  // with fresh error state. Only focus management belongs on mount.
   useEffect(() => {
-    setErrors([]);
-    setRepairing(false);
     headingRef.current?.focus();
-  }, [generation]);
+  }, []);
 
+  // Try exactly one repair per generated view. Without the guard the repair
+  // effect would loop against the same failing response.
   useEffect(() => {
-    if (isStreaming || errors.length === 0 || repairing) return;
-    setRepairing(true);
-    onRepair(response, String(errors[0]?.message ?? "Invalid OpenUI Lang"));
-  }, [isStreaming, errors, repairing, response, onRepair]);
+    if (isStreaming || repairState !== "idle" || !needsRepair(errors)) return;
+    setRepairState("working");
+    Promise.resolve(onRepair(response, String(errors[0]?.message ?? "Invalid OpenUI Lang")))
+      .catch(() => undefined)
+      .finally(() => setRepairState("done"));
+  }, [isStreaming, errors, repairState, response, onRepair]);
 
-  const failed = repairing && !isStreaming && errors.length > 0;
+  // A failed component is caught per element and the renderer keeps the last
+  // good children, so a visible page can still emit errors. Only call the view
+  // broken when the canvas actually stayed empty.
+  useEffect(() => {
+    if (isStreaming) return;
+    const node = canvasRef.current;
+    if (!node) return;
+    const check = () => {
+      setHasContent((node.textContent ?? "").trim().length > 0);
+      setMeasured(true);
+    };
+    check();
+    const timer = window.setTimeout(check, 120);
+    return () => window.clearTimeout(timer);
+  }, [errors, isStreaming, response, repairState]);
+
+  const failed = repairState === "done" && measured && !isStreaming && needsRepair(errors) && !hasContent;
 
   return (
     <section aria-label="Generated view" className="flex min-h-0 flex-1 flex-col">
@@ -82,13 +112,13 @@ export function GeneratedCanvas({
 
       <div className="flex-1 overflow-y-auto bg-brand-bg">
         <div className="mx-auto w-full max-w-[1180px] px-4 py-6 lg:px-8 lg:py-8">
-          <div className="border border-brand-border bg-brand-elevated">
+          <div ref={canvasRef} className="border border-brand-border bg-brand-elevated">
             <RepoDataProvider repos={repos}>
               <Renderer
                 library={mode === "build" ? buildLibrary : exploreLibrary}
                 response={response}
                 isStreaming={isStreaming}
-                onError={(next) => setErrors(next as unknown as ParseError[])}
+                onError={(next) => setErrors(next as unknown as RenderError[])}
               />
             </RepoDataProvider>
           </div>

@@ -15,7 +15,7 @@ export function SiteNavView({ businessName, links }: { businessName: string; lin
     <nav className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--page-border)] pb-4">
       <span className="text-sm font-medium tracking-tight text-[var(--page-text)]">{businessName}</span>
       <ul className="flex gap-5 text-xs text-[var(--page-muted)]">
-        {links.map((link) => (
+        {(links ?? []).map((link) => (
           <li key={link.label}><a href={link.href} className="transition-colors hover:text-[var(--page-text)]">{link.label}</a></li>
         ))}
       </ul>
@@ -42,7 +42,7 @@ export function HeroView({ businessName, headline, subhead, ctaLabel, eyebrow }:
 export function FeatureGridView({ features }: { features: { title: string; body: string }[] }) {
   return (
     <section className="grid gap-6 py-8 sm:grid-cols-3">
-      {features.map((feature, index) => (
+      {(features ?? []).map((feature, index) => (
         <article key={feature.title} className="border-t border-[var(--page-text)] pt-3">
           <p className="font-mono text-[10px] text-[var(--page-accent)]">0{index + 1}</p>
           <h3 className="mt-2 text-base font-medium tracking-tight text-[var(--page-text)]">{feature.title}</h3>
@@ -56,7 +56,7 @@ export function FeatureGridView({ features }: { features: { title: string; body:
 export function MetricsRowView({ metrics }: { metrics: { label: string; value: string }[] }) {
   return (
     <dl className="grid grid-cols-3 gap-4 border-y border-[var(--page-border)] py-6">
-      {metrics.map((metric) => (
+      {(metrics ?? []).map((metric) => (
         <div key={metric.label}>
           <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--page-muted)]">{metric.label}</dt>
           <dd className="mt-1 text-3xl font-medium tracking-tight text-[var(--page-text)]">{metric.value}</dd>
@@ -71,7 +71,7 @@ export function ProcessSectionView({ title, steps }: { title: string; steps: { t
     <section className="py-8">
       <h2 className="text-2xl font-medium tracking-tight text-[var(--page-text)]">{title}</h2>
       <ol className="mt-5 grid gap-6 sm:grid-cols-3">
-        {steps.map((step, index) => (
+        {(steps ?? []).map((step, index) => (
           <li key={step.title} className="border-t border-[var(--page-border)] pt-3">
             <p className="font-mono text-[10px] text-[var(--page-accent)]">0{index + 1}</p>
             <h3 className="mt-1.5 text-sm font-medium text-[var(--page-text)]">{step.title}</h3>
@@ -86,12 +86,12 @@ export function ProcessSectionView({ title, steps }: { title: string; steps: { t
 export function PricingTableView({ tiers }: { tiers: { name: string; price: string; features: string[] }[] }) {
   return (
     <section className="grid gap-6 py-8 sm:grid-cols-3">
-      {tiers.map((tier) => (
+      {(tiers ?? []).map((tier) => (
         <article key={tier.name} className="border border-[var(--page-border)] p-5">
           <h3 className="text-base font-medium tracking-tight text-[var(--page-text)]">{tier.name}</h3>
           <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--page-accent)]">{tier.price}</p>
           <ul className="mt-4 space-y-1.5 border-t border-[var(--page-border)] pt-3 text-sm text-[var(--page-muted)]">
-            {tier.features.map((feature) => <li key={feature} className="flex gap-2"><span className="text-[var(--page-accent)]">+</span>{feature}</li>)}
+            {(tier.features ?? []).map((feature) => <li key={feature} className="flex gap-2"><span className="text-[var(--page-accent)]">+</span>{feature}</li>)}
           </ul>
         </article>
       ))}
@@ -102,7 +102,7 @@ export function PricingTableView({ tiers }: { tiers: { name: string; price: stri
 export function FAQView({ items }: { items: { question: string; answer: string }[] }) {
   return (
     <section className="border-t border-[var(--page-border)] py-8">
-      {items.map((item) => (
+      {(items ?? []).map((item) => (
         <details key={item.question} className="group border-b border-[var(--page-border)]">
           <summary className="flex cursor-pointer items-center justify-between gap-4 py-4 text-sm font-medium text-[var(--page-text)]">
             {item.question}
@@ -169,7 +169,7 @@ export function SplitHeroView({ businessName, eyebrow, headline, subhead, ctaLab
       <aside className="bg-[var(--page-accent)] p-6 text-[var(--page-bg)]">
         <p className="font-mono text-[9px] uppercase tracking-[0.18em] opacity-70">{businessName}</p>
         <ul className="mt-4 space-y-3">
-          {points.slice(0, 3).map((point) => (
+          {(points ?? []).slice(0, 3).map((point) => (
             <li key={point} className="border-t border-[var(--page-bg)]/25 pt-3 text-sm leading-snug first:border-0 first:pt-0">{point}</li>
           ))}
         </ul>
@@ -181,7 +181,7 @@ export function SplitHeroView({ businessName, eyebrow, headline, subhead, ctaLab
 export function BentoGridView({ features }: { features: { title: string; body: string }[] }) {
   return (
     <section className="grid gap-3 py-8 sm:grid-cols-2 lg:grid-cols-3">
-      {features.map((feature, index) => (
+      {(features ?? []).map((feature, index) => (
         <article key={feature.title} className={index === 0
           ? "bg-[var(--page-text)] p-6 text-[var(--page-bg)] sm:col-span-2"
           : "border-t border-[var(--page-border)] pt-4"}>

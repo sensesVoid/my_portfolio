@@ -21,7 +21,7 @@ export const ExploreView = defineComponent({
   component: ({ props, renderNode }) => (
     <div className="space-y-5 p-6 lg:p-8">
       <p className="max-w-2xl text-sm leading-relaxed text-brand-text">{props.intro}</p>
-      {renderNode(props.blocks)}
+      {renderNode(props.blocks ?? [])}
     </div>
   ),
 });

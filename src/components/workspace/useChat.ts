@@ -27,6 +27,7 @@ export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [view, setView] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "streaming" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -36,6 +37,7 @@ export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
     const stored = loadStoredView(VIEW_KEY);
     if (stored) setView(stored.view);
     setHydrated(true);
+    setLoadedKey(storageKey);
   }, [storageKey]);
 
   const commitView = (text: string) => {
@@ -44,8 +46,8 @@ export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
   };
 
   useEffect(() => {
-    if (hydrated) saveMessages(storageKey, messages);
-  }, [hydrated, messages, storageKey]);
+    if (hydrated && loadedKey === storageKey) saveMessages(storageKey, messages);
+  }, [hydrated, loadedKey, messages, storageKey]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 

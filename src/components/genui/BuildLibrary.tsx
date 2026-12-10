@@ -28,7 +28,7 @@ export const GeneratedPage = defineComponent({
       data-theme={props.theme}
       className="min-h-full bg-[var(--page-bg)] p-6 text-[var(--page-text)] lg:p-10"
     >
-      <div className="mx-auto max-w-5xl space-y-2 pb-10">{renderNode(props.blocks)}</div>
+      <div className="mx-auto max-w-5xl space-y-2 pb-10">{renderNode(props.blocks ?? [])}</div>
     </div>
   ),
 });

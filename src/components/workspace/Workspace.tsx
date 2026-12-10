@@ -28,7 +28,7 @@ export function Workspace({
   const [generation, setGeneration] = useState(0);
   const [chatOpen, setChatOpen] = useState(false);
   const [theme, setTheme] = useState<ThemeName>("light");
-  const chat = useChat({ mode, apiUrl });
+  const chat = useChat({ mode, apiUrl, storageKey: `genui-chat-${mode}` });
 
   // The blocking ThemeScript sets data-theme before paint; mirror it into state.
   useEffect(() => {
@@ -86,11 +86,11 @@ export function Workspace({
         {chat.view ? (
           <Suspense fallback={<p className="p-6 font-mono text-xs text-brand-muted">Loading renderer…</p>}>
             <GeneratedCanvas
+              key={generation}
               mode={mode}
               response={chat.view}
               isStreaming={chat.status === "streaming"}
               repos={repos}
-              generation={generation}
               onBack={chat.reset}
               onDelete={chat.reset}
               onRegenerate={() => send("Regenerate this view.")}

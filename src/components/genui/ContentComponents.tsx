@@ -9,7 +9,7 @@ export function SkillGroupView({ title, skills }: { title: string; skills: strin
     <section className="space-y-2.5">
       <h3 className="font-mono text-[10px] uppercase tracking-[0.16em] text-brand-faint">{title}</h3>
       <ul className="flex flex-wrap gap-1.5">
-        {skills.map((skill) => (
+        {(skills ?? []).map((skill) => (
           <li key={skill} className="border border-brand-border px-2.5 py-1 text-xs text-brand-text">{skill}</li>
         ))}
       </ul>
@@ -35,7 +35,7 @@ export function ServiceGridView({ offerIds, title }: { offerIds: string[]; title
     <section className="space-y-3">
       {title ? <h2 className="font-mono text-[10px] uppercase tracking-[0.16em] text-brand-accent">{title}</h2> : null}
       <div className="grid gap-3 sm:grid-cols-2">
-        {offerIds.map((offerId) => <ServiceCardView key={offerId} offerId={offerId} />)}
+        {(offerIds ?? []).map((offerId) => <ServiceCardView key={offerId} offerId={offerId} />)}
       </div>
     </section>
   );
@@ -44,7 +44,7 @@ export function ServiceGridView({ offerIds, title }: { offerIds: string[]; title
 export function ProcessStepsView({ steps }: { steps: { title: string; body: string }[] }) {
   return (
     <ol className="border-t border-brand-border">
-      {steps.map((step, index) => (
+      {(steps ?? []).map((step, index) => (
         <li key={step.title} className="grid grid-cols-[40px_1fr] gap-3 border-b border-brand-border py-3">
           <span className="font-mono text-[10px] text-brand-accent">0{index + 1}</span>
           <div>
@@ -83,7 +83,7 @@ export function FitBriefView({ fit, headline, body, nextStep }: {
 export function StatRowView({ stats }: { stats: { label: string; value: string }[] }) {
   return (
     <dl className="grid grid-cols-2 gap-px border border-brand-border bg-brand-border sm:grid-cols-4">
-      {stats.map((stat) => (
+      {(stats ?? []).map((stat) => (
         <div key={stat.label} className="bg-brand-elevated p-4">
           <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-brand-faint">{stat.label}</dt>
           <dd className="mt-1.5 text-2xl font-medium tracking-tight text-brand-text">{stat.value}</dd>
@@ -123,14 +123,14 @@ export function ComparisonTableView({ columns, rows }: { columns: string[]; rows
         <thead className="border-b border-brand-border bg-brand-elevated font-mono text-[10px] uppercase tracking-[0.12em] text-brand-faint">
           <tr>
             <th scope="col" className="p-3"> </th>
-            {columns.map((column) => <th key={column} scope="col" className="p-3 font-normal">{column}</th>)}
+            {(columns ?? []).map((column) => <th key={column} scope="col" className="p-3 font-normal">{column}</th>)}
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
+          {(rows ?? []).map((row) => (
             <tr key={row.label} className="border-t border-brand-border first:border-0">
               <th scope="row" className="p-3 font-normal text-brand-muted">{row.label}</th>
-              {row.values.map((value, index) => <td key={index} className="p-3 text-brand-text">{value}</td>)}
+              {(row.values ?? []).map((value, index) => <td key={index} className="p-3 text-brand-text">{value}</td>)}
             </tr>
           ))}
         </tbody>
