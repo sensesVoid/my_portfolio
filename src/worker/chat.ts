@@ -211,6 +211,10 @@ export default {
 
       const stream = new ReadableStream({
         async start(controller) {
+          // Flush an SSE comment immediately so browsers and proxies start
+          // delivering bytes instead of buffering while the model warms up
+          // (Chrome is the worst offender here).
+          controller.enqueue(encoder.encode(": connected\n\n"));
           const send = (payload: unknown) =>
             controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
           let emitted = false;
@@ -326,6 +330,7 @@ export default {
           "Content-Type": "text/event-stream; charset=utf-8",
           "Cache-Control": "no-cache",
           Connection: "keep-alive",
+          "X-Accel-Buffering": "no",
           ...cors,
         },
       });

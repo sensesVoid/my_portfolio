@@ -2,7 +2,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
-import { BentoGridView, HeroView, PricingTableView, BriefFormView, SplitHeroView } from "./BuildComponents";
+import { BentoGridView, HeroView, IndexListView, PricingTableView, BriefFormView, SplitHeroView } from "./BuildComponents";
 import { OPEN_BRIEF_EVENT } from "../workspace/briefEvents";
 import { buildLibrary } from "./BuildLibrary";
 
@@ -57,6 +57,16 @@ test("bento grid keeps its lead feature", () => {
   ]} />);
   expect(screen.getByText("One price")).toBeInTheDocument();
   expect(screen.getByText("Reports")).toBeInTheDocument();
+});
+
+test("index list renders numbered services", () => {
+  render(<IndexListView title="What you get" items={[
+    { title: "Assessments", body: "HIPAA gap review." },
+    { title: "Monitoring", body: "24/7 watch." },
+  ]} />);
+  expect(screen.getByText("What you get")).toBeInTheDocument();
+  expect(screen.getByText("Assessments")).toBeInTheDocument();
+  expect(screen.getByText("24/7 watch.")).toBeInTheDocument();
 });
 
 test("build library has the generated page root", () => {

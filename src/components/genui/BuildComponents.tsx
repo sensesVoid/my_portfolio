@@ -155,6 +155,7 @@ export function BriefFormView({ businessName, summary }: { businessName: string;
 export function SplitHeroView({ businessName, eyebrow, headline, subhead, ctaLabel, points }: {
   businessName: string; eyebrow?: string; headline: string; subhead: string; ctaLabel: string; points: string[];
 }) {
+  const initial = (businessName.trim()[0] ?? "·").toUpperCase();
   return (
     <header className="grid gap-6 py-10 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-10">
       <div>
@@ -166,13 +167,36 @@ export function SplitHeroView({ businessName, eyebrow, headline, subhead, ctaLab
           {ctaLabel} <span aria-hidden="true">→</span>
         </button>
       </div>
-      <aside className="bg-[var(--page-accent)] p-6 text-[var(--page-bg)]">
-        <p className="font-mono text-[9px] uppercase tracking-[0.18em] opacity-70">{businessName}</p>
-        <ul className="mt-4 space-y-3">
-          {(points ?? []).slice(0, 3).map((point) => (
-            <li key={point} className="border-t border-[var(--page-bg)]/25 pt-3 text-sm leading-snug first:border-0 first:pt-0">{point}</li>
-          ))}
-        </ul>
+      <aside
+        className="relative overflow-hidden p-6 text-[var(--page-bg)]"
+        style={{
+          background:
+            "repeating-linear-gradient(135deg, var(--page-accent) 0px, var(--page-accent) 14px, color-mix(in srgb, var(--page-accent) 80%, #000 20%) 14px, color-mix(in srgb, var(--page-accent) 80%, #000 20%) 28px)",
+        }}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{ background: "radial-gradient(120% 90% at 15% 0%, rgba(255,255,255,0.16), transparent 55%)" }}
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-3 -top-10 select-none font-serif italic leading-none opacity-25"
+          style={{ fontSize: "11rem" }}
+        >
+          {initial}
+        </span>
+        <div className="relative">
+          <p className="font-mono text-[9px] uppercase tracking-[0.18em] opacity-75">{businessName}</p>
+          <ul className="mt-4">
+            {(points ?? []).slice(0, 3).map((point, index) => (
+              <li key={point} className="flex items-baseline gap-3 border-t border-[var(--page-bg)]/30 py-3 first:border-t-0 first:pt-1">
+                <span className="font-serif text-lg italic leading-none opacity-80">0{index + 1}</span>
+                <span className="text-sm leading-snug">{point}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </aside>
     </header>
   );
@@ -198,9 +222,27 @@ export function BentoGridView({ features }: { features: { title: string; body: s
 
 export function StatementBandView({ statement, support }: { statement: string; support?: string }) {
   return (
-    <section className="border-y border-[var(--page-border)] py-10">
-      <p className="max-w-3xl text-2xl font-medium leading-tight tracking-[-0.03em] text-[var(--page-text)] lg:text-3xl">{statement}</p>
-      {support ? <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--page-muted)]">{support}</p> : null}
+    <section className="border-y border-[var(--page-border)] py-12">
+      <span aria-hidden="true" className="block h-1.5 w-10 bg-[var(--page-accent)]" />
+      <p className="mt-5 max-w-3xl font-serif text-3xl italic leading-[1.15] tracking-[-0.01em] text-[var(--page-text)] lg:text-4xl">{statement}</p>
+      {support ? <p className="mt-4 max-w-xl text-sm leading-relaxed text-[var(--page-muted)]">{support}</p> : null}
+    </section>
+  );
+}
+
+export function IndexListView({ title, items }: { title?: string; items: { title: string; body: string }[] }) {
+  return (
+    <section className="py-8">
+      {title ? <h2 className="text-2xl font-medium tracking-tight text-[var(--page-text)]">{title}</h2> : null}
+      <ol className={title ? "mt-6 border-t border-[var(--page-border)]" : "border-t border-[var(--page-border)]"}>
+        {(items ?? []).map((item, index) => (
+          <li key={item.title} className="grid gap-2 border-b border-[var(--page-border)] py-5 sm:grid-cols-[72px_1fr_1.2fr] sm:items-baseline sm:gap-6">
+            <span className="font-serif text-3xl italic leading-none text-[var(--page-accent)]">0{index + 1}</span>
+            <h3 className="text-base font-medium tracking-tight text-[var(--page-text)]">{item.title}</h3>
+            <p className="text-sm leading-relaxed text-[var(--page-muted)]">{item.body}</p>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
@@ -249,6 +291,16 @@ export const StatementBand = defineComponent({
   description: "A full-width statement between sections for rhythm. One grounded sentence plus optional supporting line.",
   props: z.object({ statement: z.string(), support: z.string().optional() }),
   component: ({ props }) => <StatementBandView {...props} />,
+});
+
+export const IndexList = defineComponent({
+  name: "IndexList",
+  description: "Editorial numbered list with oversized serif indexes and hairline rules. Use for services, offers, or deliverables instead of cards.",
+  props: z.object({
+    items: z.array(z.object({ title: z.string(), body: z.string() })),
+    title: z.string().optional(),
+  }),
+  component: ({ props }) => <IndexListView {...props} />,
 });
 
 export const FeatureGrid = defineComponent({
