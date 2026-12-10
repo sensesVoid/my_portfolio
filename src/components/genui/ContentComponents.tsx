@@ -2,6 +2,7 @@
 
 import { z } from "zod/v4";
 import { defineComponent } from "@openuidev/react-lang";
+import { MailIcon } from "../icons";
 import { PROFILE } from "../../data/profile";
 
 export function SkillGroupView({ title, skills }: { title: string; skills: string[] }) {
@@ -110,7 +111,7 @@ export function ContactCardView({ reason }: { reason?: string }) {
       {reason ? <p className="mt-2 max-w-xl text-sm leading-relaxed text-brand-bg/70">{reason}</p> : null}
       <div className="mt-5 flex flex-wrap gap-3 text-sm">
         <a href="/contact/" className="border border-brand-bg bg-brand-bg px-4 py-2 font-medium text-brand-text transition-colors hover:border-brand-accent hover:bg-brand-accent">Start a project</a>
-        <a href={`mailto:${PROFILE.email}`} className="border border-brand-bg/30 px-4 py-2 text-brand-bg transition-colors hover:border-brand-bg">{PROFILE.email}</a>
+        <a href={`mailto:${PROFILE.email}`} className="inline-flex items-center gap-1.5 border border-brand-bg/30 px-4 py-2 text-brand-bg transition-colors hover:border-brand-bg"><MailIcon className="h-3.5 w-3.5" />{PROFILE.email}</a>
       </div>
     </section>
   );

@@ -13,17 +13,16 @@ const repos: Repo[] = [
   { ...base, slug: "sqac", name: "sqac", description: "Portable memory cartridges", language: "Python",
     url: "https://github.com/sensesVoid/sqac", readmeExcerpt: "A memory engine for LLMs.", featured: true, note: "Memory engine" },
   { ...base, slug: "jamukot", name: "jamukot", description: "Aesthetic music player", language: "TypeScript",
-    url: "https://github.com/sensesVoid/jamukot" },
-  { ...base, slug: "experiment", name: "experiment", description: null, language: null,
-    url: "https://github.com/sensesVoid/experiment", readmeExcerpt: null },
+    url: "https://github.com/sensesVoid/jamukot", readmeExcerpt: "A music player for the browser." },
 ] as const;
 
-test("lists repos and separates undocumented experiments", () => {
+test("lists documented repos without placeholder copy", () => {
   render(<WorkView repos={repos} />);
   expect(screen.getByText("sqac")).toBeInTheDocument();
   expect(screen.getByText("jamukot")).toBeInTheDocument();
-  expect(screen.getByText(/experiments/i)).toBeInTheDocument();
-  expect(screen.getByText(/no readme yet/i)).toBeInTheDocument();
+  expect(screen.queryByText(/experiments/i)).not.toBeInTheDocument();
+  expect(screen.queryByText(/no readme yet/i)).not.toBeInTheDocument();
+  expect(screen.queryByText(/no description yet/i)).not.toBeInTheDocument();
 });
 
 test("search narrows the list", async () => {

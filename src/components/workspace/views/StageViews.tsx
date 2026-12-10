@@ -5,6 +5,28 @@ import { PROFILE } from "../../../data/profile";
 import type { Repo } from "../../../lib/repos";
 import { RepoCardView } from "../../genui/RepoComponents";
 import { RepoDataProvider } from "../../genui/RepoData";
+import { FileIcon, GithubIcon, LinkedinIcon, MailIcon } from "../../icons";
+
+const STACK_COLORS: Record<string, string> = {
+  Python: "#3572a5",
+  Rust: "#dea584",
+  TypeScript: "#3178c6",
+  "PostgreSQL / SQLite": "#336791",
+  "React / Astro": "#ff5d01",
+  OpenUI: "#d9482b",
+  "Cloudflare Workers": "#f6821f",
+  Astro: "#ff5d01",
+};
+
+function StackDot({ name }: { name: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-block h-2 w-2 shrink-0 rounded-full"
+      style={{ backgroundColor: STACK_COLORS[name] ?? "#8b949e" }}
+    />
+  );
+}
 
 function SectionHead({ index, title, action }: { index: string; title: string; action?: ReactNode }) {
   return (
@@ -51,7 +73,14 @@ export function OverviewView({ repos }: { repos: Repo[] }) {
             </div>
             <div>
               <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-brand-muted">Stack</dt>
-              <dd className="mt-0.5 text-sm leading-relaxed text-brand-text">OpenUI · Cloudflare Workers · Astro · Rust</dd>
+              <dd className="mt-0.5 flex flex-wrap gap-x-3 gap-y-1.5 text-sm text-brand-text">
+                {["OpenUI", "Cloudflare Workers", "Astro", "Rust"].map((name) => (
+                  <span key={name} className="flex items-center gap-1.5">
+                    <StackDot name={name} />
+                    {name}
+                  </span>
+                ))}
+              </dd>
             </div>
             <div>
               <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-brand-muted">Response</dt>
@@ -208,7 +237,10 @@ export function AboutView() {
           <p className="eyebrow">Stack</p>
           <ul className="mt-4 space-y-1.5 text-sm text-brand-text">
             {["Python", "Rust", "TypeScript", "PostgreSQL / SQLite", "React / Astro", "OpenUI", "Cloudflare Workers"].map((item) => (
-              <li key={item} className="border-b border-brand-border/70 pb-1.5">{item}</li>
+              <li key={item} className="flex items-center gap-2 border-b border-brand-border/70 pb-1.5">
+                <StackDot name={item} />
+                {item}
+              </li>
             ))}
           </ul>
         </aside>
@@ -229,10 +261,10 @@ export function AboutView() {
       <section>
         <SectionHead index="—" title="Elsewhere" />
         <div className="flex flex-wrap gap-x-8 gap-y-3 text-sm">
-          <a href={PROFILE.github} className="link" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-          <a href={PROFILE.linkedin} className="link" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-          <a href={`mailto:${PROFILE.email}`} className="link">Email</a>
-          <a href="/resume.pdf" className="link">Resume PDF</a>
+          <a href={PROFILE.github} className="link inline-flex items-center gap-1.5" target="_blank" rel="noopener noreferrer"><GithubIcon className="h-3.5 w-3.5" />GitHub</a>
+          <a href={PROFILE.linkedin} className="link inline-flex items-center gap-1.5" target="_blank" rel="noopener noreferrer"><LinkedinIcon className="h-3.5 w-3.5" />LinkedIn</a>
+          <a href={`mailto:${PROFILE.email}`} className="link inline-flex items-center gap-1.5"><MailIcon className="h-3.5 w-3.5" />Email</a>
+          <a href="/resume.pdf" className="link inline-flex items-center gap-1.5"><FileIcon className="h-3.5 w-3.5" />Resume PDF</a>
         </div>
         <p className="mt-6 border-t border-brand-border pt-4 font-mono text-[10px] uppercase tracking-[0.14em] text-brand-muted">
           Also open to select AI VA or full-time roles — email me.
@@ -328,13 +360,16 @@ export function ContactView() {
         <p className="eyebrow">Direct</p>
         <div className="mt-4 border-t border-brand-border">
           {[
-            ["Email", PROFILE.email, `mailto:${PROFILE.email}`],
-            ["LinkedIn", "linkedin.com/in/geraldaton", PROFILE.linkedin],
-            ["GitHub", "github.com/sensesVoid", PROFILE.github],
-          ].map(([label, value, href]) => (
+            { label: "Email", value: PROFILE.email, href: `mailto:${PROFILE.email}`, Icon: MailIcon },
+            { label: "LinkedIn", value: "linkedin.com/in/geraldaton", href: PROFILE.linkedin, Icon: LinkedinIcon },
+            { label: "GitHub", value: "github.com/sensesVoid", href: PROFILE.github, Icon: GithubIcon },
+          ].map(({ label, value, href, Icon }) => (
             <a key={label} href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer"
               className="group flex items-baseline justify-between gap-3 border-b border-brand-border py-3 text-sm">
-              <span className="text-brand-text">{label}</span>
+              <span className="flex items-center gap-2 text-brand-text">
+                <Icon className="h-4 w-4 shrink-0 text-brand-accent" />
+                {label}
+              </span>
               <span className="truncate text-xs text-brand-muted group-hover:text-brand-accent">{value} ↗</span>
             </a>
           ))}

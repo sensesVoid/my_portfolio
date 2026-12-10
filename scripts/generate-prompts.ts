@@ -4,6 +4,7 @@ import { generateSystemPrompt } from "@openuidev/lang-core";
 import { exploreLibrary } from "../src/components/genui/ExploreLibrary";
 import { buildLibrary } from "../src/components/genui/BuildLibrary";
 import { PROFILE } from "../src/data/profile";
+import { hasReadme, excerptLead } from "../src/lib/repos";
 
 const raw = JSON.parse(
   readFileSync(new URL("../src/data/github-snapshot.json", import.meta.url), "utf8"),
@@ -25,7 +26,8 @@ const snapshot = raw as Array<{
 }>;
 
 const repoIndex = snapshot
-  .map((repo) => `- ${repo.slug}: ${repo.description ?? "No description"} (${repo.language ?? "unknown"}, ${repo.stars} stars)`)
+  .filter(hasReadme)
+  .map((repo) => `- ${repo.slug}: ${repo.description ?? excerptLead(repo.readmeExcerpt)} (${repo.language ?? "unknown"})`)
   .join("\n");
 
 const offerIndex = PROFILE.offers

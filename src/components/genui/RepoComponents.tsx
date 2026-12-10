@@ -4,6 +4,28 @@
 import { z } from "zod/v4";
 import { defineComponent } from "@openuidev/react-lang";
 import { useRepo } from "./RepoData";
+import { repoLead } from "../../lib/repos";
+
+const LANGUAGE_COLORS: Record<string, string> = {
+  rust: "#dea584", python: "#3572a5", typescript: "#3178c6", javascript: "#f1e05a",
+  astro: "#ff5d01", go: "#00add8", shell: "#89e051", "jupyter notebook": "#da5b0b",
+  css: "#663399", html: "#e34c26", java: "#b07219", "c++": "#f34b7d", c: "#555555",
+  ruby: "#701516", php: "#4f5d95", swift: "#f05138", kotlin: "#a97bff", dart: "#00b4ab",
+  vue: "#41b883", svelte: "#ff3e00",
+};
+
+/** GitHub-style language dot so stacks are scannable without reading labels. */
+export function LanguageDot({ language }: { language: string | null }) {
+  if (!language) return null;
+  const color = LANGUAGE_COLORS[language.toLowerCase()] ?? "#8b949e";
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-block h-2 w-2 shrink-0 rounded-full"
+      style={{ backgroundColor: color }}
+    />
+  );
+}
 
 export function LanguageBarView({ languages }: { languages: { name: string; percent: number }[] }) {
   return (
@@ -40,14 +62,13 @@ export function RepoCardView({ slug, note }: { slug: string; note?: string }) {
         <a href={repo.url} target="_blank" rel="noopener noreferrer" className="text-base font-medium tracking-tight transition-colors group-hover:text-brand-accent">
           {repo.name}
         </a>
-        <span className="shrink-0 font-mono text-[10px] text-brand-muted">★ {repo.stars}</span>
       </div>
       <p className="mt-2 text-sm leading-relaxed text-brand-muted">
-        {repo.description ?? "Experiment — no description yet."}
+        {repo.description ?? note ?? repoLead(repo)}
       </p>
-      {note ? <p className="mt-3 border-l border-brand-accent pl-2.5 text-xs leading-relaxed text-brand-text">{note}</p> : null}
+      {note && repo.description ? <p className="mt-3 border-l border-brand-accent pl-2.5 text-xs leading-relaxed text-brand-text">{note}</p> : null}
       <div className="mt-auto flex items-center justify-between gap-3 pt-4 font-mono text-[10px] uppercase tracking-[0.1em] text-brand-muted">
-        <span>{repo.language ?? "Unknown"}</span>
+        <span className="flex items-center gap-1.5"><LanguageDot language={repo.language} />{repo.language ?? "Unknown"}</span>
         <span>{repo.pushedAt.slice(0, 10)}</span>
       </div>
     </article>
@@ -74,18 +95,20 @@ export function RepoDetailView({ slug }: { slug: string }) {
     <article className="border border-brand-border bg-brand-elevated p-5">
       <div className="flex items-baseline justify-between gap-3 border-b border-brand-border pb-3">
         <h2 className="text-2xl font-medium tracking-tight">{repo.name}</h2>
-        <span className="font-mono text-[10px] text-brand-muted">★ {repo.stars}</span>
       </div>
-      <p className="mt-4 text-sm leading-relaxed text-brand-muted">{repo.description ?? "Experiment — no description yet."}</p>
-      {repo.note ? <p className="mt-2 text-sm text-brand-text">{repo.note}</p> : null}
+      <p className="mt-4 text-sm leading-relaxed text-brand-muted">{repoLead(repo)}</p>
+      {repo.note && repo.description ? <p className="mt-2 text-sm text-brand-text">{repo.note}</p> : null}
       {repo.readmeExcerpt ? (
         <p className="mt-4 border-l-2 border-brand-accent pl-3 text-sm leading-relaxed text-brand-muted">{repo.readmeExcerpt}</p>
-      ) : (
-        <p className="mt-4 text-sm text-brand-muted">No README yet.</p>
-      )}
+      ) : null}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-brand-border pt-3">
-        <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-brand-muted">
-          {repo.language ?? "Unknown"} · {repo.license ?? "No license"} · pushed {repo.pushedAt.slice(0, 10)}
+        <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 font-mono text-[10px] uppercase tracking-[0.1em] text-brand-muted">
+          <LanguageDot language={repo.language} />
+          <span>{repo.language ?? "Unknown"}</span>
+          <span aria-hidden="true">·</span>
+          <span>{repo.license ?? "No license"}</span>
+          <span aria-hidden="true">·</span>
+          <span>pushed {repo.pushedAt.slice(0, 10)}</span>
         </p>
         <a href={repo.url} target="_blank" rel="noopener noreferrer" className="font-mono text-[10px] uppercase tracking-[0.12em] text-brand-accent hover:text-brand-accent-hover">
           Open on GitHub ↗

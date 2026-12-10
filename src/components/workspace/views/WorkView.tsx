@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import type { Repo } from "../../../lib/repos";
+import { repoLead, type Repo } from "../../../lib/repos";
+import { LanguageDot } from "../../genui/RepoComponents";
 
 function RepoRow({ repo, onOpen, index }: { repo: Repo; onOpen: () => void; index: number }) {
   return (
@@ -12,13 +13,12 @@ function RepoRow({ repo, onOpen, index }: { repo: Repo; onOpen: () => void; inde
           {repo.name}
         </button>
         <p className="mt-0.5 truncate text-sm text-brand-muted">
-          {repo.description ?? repo.note ?? "Experiment — no README yet."}
+          {repoLead(repo)}
         </p>
         {repo.note && repo.description ? <p className="mt-0.5 text-xs text-brand-muted">{repo.note}</p> : null}
       </div>
       <div className="flex items-center gap-4 font-mono text-[10px] uppercase tracking-[0.1em] text-brand-muted">
-        <span>{repo.language ?? "—"}</span>
-        <span className="hidden sm:inline">★ {repo.stars}</span>
+        <span className="flex items-center gap-1.5"><LanguageDot language={repo.language} />{repo.language ?? "—"}</span>
         <a href={repo.url} target="_blank" rel="noopener noreferrer" className="text-brand-muted hover:text-brand-accent" aria-label={`${repo.name} on GitHub`}>
           ↗
         </a>
@@ -42,8 +42,7 @@ export function WorkView({ repos }: { repos: Repo[] }) {
       .some((value) => value!.toLowerCase().includes(normalized));
   });
   const featured = filtered.filter((repo) => repo.featured);
-  const documented = filtered.filter((repo) => !repo.featured && (repo.description || repo.readmeExcerpt));
-  const experiments = filtered.filter((repo) => !repo.featured && !repo.description && !repo.readmeExcerpt);
+  const documented = filtered.filter((repo) => !repo.featured);
   const detail = repos.find((repo) => repo.slug === selected);
 
   return (
@@ -106,19 +105,6 @@ export function WorkView({ repos }: { repos: Repo[] }) {
             {documented.length === 0 ? <p className="py-4 text-sm text-brand-muted">Nothing here matches that filter.</p> : null}
           </div>
         </div>
-
-        {experiments.length > 0 ? (
-          <div className="mt-10">
-            <div className="mb-2 flex items-baseline justify-between">
-              <h2 className="font-mono text-[10px] uppercase tracking-[0.16em] text-brand-accent">Experiments</h2>
-              <span className="font-mono text-[10px] text-brand-muted">{experiments.length}</span>
-            </div>
-            <p className="mb-2 text-xs text-brand-muted">Undocumented repos, still public.</p>
-            <div className="border-t border-brand-border">
-              {experiments.map((repo, index) => <RepoRow key={repo.slug} repo={repo} index={featured.length + documented.length + index} onOpen={() => setSelected(repo.slug)} />)}
-            </div>
-          </div>
-        ) : null}
       </section>
 
       {detail ? (
@@ -134,14 +120,14 @@ export function WorkView({ repos }: { repos: Repo[] }) {
               Close
             </button>
           </div>
-          <p className="mt-4 text-sm leading-relaxed text-brand-muted">{detail.description ?? "Experiment — no README yet."}</p>
+          <p className="mt-4 text-sm leading-relaxed text-brand-muted">{repoLead(detail)}</p>
           {detail.readmeExcerpt ? (
             <p className="mt-4 border-l-2 border-brand-accent pl-3 text-sm leading-relaxed text-brand-muted">{detail.readmeExcerpt}</p>
           ) : null}
           <dl className="mt-5 grid grid-cols-3 gap-2 border-t border-brand-border pt-3 font-mono text-[10px] uppercase tracking-[0.1em]">
-            <div><dt className="text-brand-muted">Lang</dt><dd className="mt-1 text-brand-text">{detail.language ?? "—"}</dd></div>
-            <div><dt className="text-brand-muted">Stars</dt><dd className="mt-1 text-brand-text">{detail.stars}</dd></div>
+            <div><dt className="text-brand-muted">Lang</dt><dd className="mt-1 flex items-center gap-1.5 text-brand-text"><LanguageDot language={detail.language} />{detail.language ?? "—"}</dd></div>
             <div><dt className="text-brand-muted">License</dt><dd className="mt-1 truncate text-brand-text">{detail.license ?? "None"}</dd></div>
+            <div><dt className="text-brand-muted">Updated</dt><dd className="mt-1 text-brand-text">{detail.pushedAt.slice(0, 10)}</dd></div>
           </dl>
           <a href={detail.url} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-2 border border-brand-text bg-brand-text px-4 py-2 text-xs font-medium text-brand-bg transition-colors hover:border-brand-accent hover:bg-brand-accent">
             Open on GitHub ↗
