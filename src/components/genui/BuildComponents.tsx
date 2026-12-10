@@ -10,6 +10,18 @@ const safeHref = z.string().refine(
   "Use https, mailto, or an internal path",
 );
 
+/** The one CTA button every generated section shares. */
+function BriefButton({ businessName, summary, label, className = "" }: {
+  businessName: string; summary: string; label: string; className?: string;
+}) {
+  return (
+    <button type="button" onClick={() => openBrief({ businessName, summary })}
+      className={`inline-flex items-center gap-2 bg-[var(--page-accent)] px-5 py-2.5 text-sm font-medium text-[var(--page-bg)] transition-opacity hover:opacity-90 ${className}`}>
+      {label} <span aria-hidden="true">→</span>
+    </button>
+  );
+}
+
 export function SiteNavView({ businessName, links }: { businessName: string; links: { label: string; href: string }[] }) {
   return (
     <nav className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--page-border)] pb-4">
@@ -20,36 +32,6 @@ export function SiteNavView({ businessName, links }: { businessName: string; lin
         ))}
       </ul>
     </nav>
-  );
-}
-
-export function HeroView({ businessName, headline, subhead, ctaLabel, eyebrow }: {
-  businessName: string; headline: string; subhead: string; ctaLabel: string; eyebrow?: string;
-}) {
-  return (
-    <header className="py-10">
-      {eyebrow ? <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--page-accent)]">{eyebrow}</p> : null}
-      <h1 className="mt-4 max-w-2xl text-4xl font-medium leading-[1.02] tracking-[-0.04em] text-[var(--page-text)] lg:text-5xl">{headline}</h1>
-      <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[var(--page-muted)]">{subhead}</p>
-      <button type="button" onClick={() => openBrief({ businessName, summary: subhead })}
-        className="mt-6 inline-flex items-center gap-2 bg-[var(--page-accent)] px-5 py-2.5 text-sm font-medium text-[var(--page-bg)] transition-opacity hover:opacity-90">
-        {ctaLabel} <span aria-hidden="true">→</span>
-      </button>
-    </header>
-  );
-}
-
-export function FeatureGridView({ features }: { features: { title: string; body: string }[] }) {
-  return (
-    <section className="grid gap-6 py-8 sm:grid-cols-3">
-      {(features ?? []).map((feature, index) => (
-        <article key={feature.title} className="border-t border-[var(--page-text)] pt-3">
-          <p className="font-mono text-[10px] text-[var(--page-accent)]">0{index + 1}</p>
-          <h3 className="mt-2 text-base font-medium tracking-tight text-[var(--page-text)]">{feature.title}</h3>
-          <p className="mt-1.5 text-sm leading-relaxed text-[var(--page-muted)]">{feature.body}</p>
-        </article>
-      ))}
-    </section>
   );
 }
 
@@ -122,10 +104,7 @@ export function CTASectionView({ businessName, headline, body, ctaLabel }: {
     <section className="my-8 bg-[var(--page-text)] px-6 py-8 text-[var(--page-bg)]">
       <h2 className="max-w-xl text-2xl font-medium leading-tight tracking-[-0.03em]">{headline}</h2>
       <p className="mt-3 max-w-lg text-sm leading-relaxed opacity-70">{body}</p>
-      <button type="button" onClick={() => openBrief({ businessName, summary: body })}
-        className="mt-5 inline-flex items-center gap-2 bg-[var(--page-accent)] px-5 py-2.5 text-sm font-medium text-[var(--page-bg)] transition-opacity hover:opacity-90">
-        {ctaLabel} <span aria-hidden="true">→</span>
-      </button>
+      <BriefButton businessName={businessName} summary={body} label={ctaLabel} className="mt-5" />
     </section>
   );
 }
@@ -144,28 +123,21 @@ export function BriefFormView({ businessName, summary }: { businessName: string;
     <section className="border border-[var(--page-accent)] p-5">
       <h2 className="text-xl font-medium tracking-tight text-[var(--page-text)]">Want this built for real?</h2>
       <p className="mt-1 text-sm leading-relaxed text-[var(--page-muted)]">Send Gerald the brief and get a reply within one business day.</p>
-      <button type="button" onClick={() => openBrief({ businessName, summary })}
-        className="mt-4 inline-flex items-center gap-2 bg-[var(--page-accent)] px-5 py-2.5 text-sm font-medium text-[var(--page-bg)] transition-opacity hover:opacity-90">
-        Start the brief <span aria-hidden="true">→</span>
-      </button>
+      <BriefButton businessName={businessName} summary={summary} label="Start the brief" className="mt-4" />
     </section>
   );
 }
 
-export function SplitHeroView({ businessName, eyebrow, headline, subhead, ctaLabel, points }: {
-  businessName: string; eyebrow?: string; headline: string; subhead: string; ctaLabel: string; points: string[];
+export function SplitHeroView({ businessName, headline, subhead, ctaLabel, points }: {
+  businessName: string; headline: string; subhead: string; ctaLabel: string; points: string[];
 }) {
   const initial = (businessName.trim()[0] ?? "·").toUpperCase();
   return (
     <header className="grid gap-6 py-10 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-10">
       <div>
-        {eyebrow ? <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--page-accent)]">{eyebrow}</p> : null}
         <h1 className="mt-4 max-w-2xl text-4xl font-medium leading-[0.96] tracking-[-0.045em] text-[var(--page-text)] lg:text-6xl">{headline}</h1>
         <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-[var(--page-muted)]">{subhead}</p>
-        <button type="button" onClick={() => openBrief({ businessName, summary: subhead })}
-          className="mt-6 inline-flex items-center gap-2 bg-[var(--page-accent)] px-5 py-2.5 text-sm font-medium text-[var(--page-bg)] transition-opacity hover:opacity-90">
-          {ctaLabel} <span aria-hidden="true">→</span>
-        </button>
+        <BriefButton businessName={businessName} summary={subhead} label={ctaLabel} className="mt-6" />
       </div>
       <aside
         className="relative overflow-hidden p-6 text-[var(--page-bg)]"
@@ -296,21 +268,9 @@ export const SiteNav = defineComponent({
   component: ({ props }) => <SiteNavView {...props} />,
 });
 
-export const Hero = defineComponent({
-  name: "Hero",
-  description: "Page hero with the business name, a headline, subhead, and one CTA.",
-  props: z.object({
-    businessName: z.string(),
-    headline: z.string(),
-    subhead: z.string(),
-    ctaLabel: z.string(),
-  }),
-  component: ({ props }) => <HeroView {...props} />,
-});
-
 export const SplitHero = defineComponent({
   name: "SplitHero",
-  description: "Asymmetric hero: copy on the left, an accent panel with three short concrete highlights on the right. Prefer this over Hero for a more editorial page.",
+  description: "Asymmetric hero: copy on the left, an accent panel with three short concrete highlights on the right.",
   props: z.object({
     businessName: z.string(),
     headline: z.string(),
@@ -323,7 +283,7 @@ export const SplitHero = defineComponent({
 
 export const BentoGrid = defineComponent({
   name: "BentoGrid",
-  description: "Four or five features in an asymmetric bento layout; the first cell is inverted and spans two columns. Prefer this over FeatureGrid.",
+  description: "Four or five features in an asymmetric bento layout; the first cell is inverted and spans two columns.",
   props: z.object({ features: z.array(z.object({ title: z.string(), body: z.string() })) }),
   component: ({ props }) => <BentoGridView {...props} />,
 });
@@ -354,13 +314,6 @@ export const IndexList = defineComponent({
     title: z.string().optional(),
   }),
   component: ({ props }) => <IndexListView {...props} />,
-});
-
-export const FeatureGrid = defineComponent({
-  name: "FeatureGrid",
-  description: "Three feature cards grounded in the visitor's description.",
-  props: z.object({ features: z.array(z.object({ title: z.string(), body: z.string() })) }),
-  component: ({ props }) => <FeatureGridView {...props} />,
 });
 
 export const MetricsRow = defineComponent({

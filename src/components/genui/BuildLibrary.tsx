@@ -4,12 +4,12 @@
 import { z } from "zod/v4";
 import { createLibrary, defineComponent } from "@openuidev/react-lang";
 import {
-  BentoGrid, BriefForm, CTASection, FAQ, FeatureGrid, Hero, IndexList, MediaPanel, MetricsRow,
+  BentoGrid, BriefForm, CTASection, FAQ, IndexList, MediaPanel, MetricsRow,
   PricingTable, ProcessSection, SiteFooter, SiteNav, SplitHero, StatementBand,
 } from "./BuildComponents";
 
 const Section = z.union([
-  SiteNav.ref, SplitHero.ref, Hero.ref, FeatureGrid.ref, BentoGrid.ref, IndexList.ref, MediaPanel.ref, StatementBand.ref,
+  SiteNav.ref, SplitHero.ref, BentoGrid.ref, IndexList.ref, MediaPanel.ref, StatementBand.ref,
   MetricsRow.ref, ProcessSection.ref, PricingTable.ref, FAQ.ref, CTASection.ref,
   SiteFooter.ref, BriefForm.ref,
 ]);
@@ -37,7 +37,7 @@ export const buildLibrary = createLibrary({
   root: "GeneratedPage",
   id: "gerald-build",
   components: [
-    GeneratedPage, SiteNav, SplitHero, Hero, FeatureGrid, BentoGrid, IndexList, MediaPanel, StatementBand,
+    GeneratedPage, SiteNav, SplitHero, BentoGrid, IndexList, MediaPanel, StatementBand,
     MetricsRow, ProcessSection, PricingTable, FAQ, CTASection, SiteFooter, BriefForm,
   ],
 });

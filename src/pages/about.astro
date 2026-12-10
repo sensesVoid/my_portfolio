@@ -1,11 +1,10 @@
 ---
 import WorkspaceLayout from "@/layouts/WorkspaceLayout.astro";
 import { Workspace } from "@/components/workspace/Workspace";
-import snapshot from "@/data/github-snapshot.json";
-import { CURATED_REPOS, PROFILE } from "@/data/profile";
-import { mergeRepos, type RepoSnapshot } from "@/lib/repos";
+import { PROFILE } from "@/data/profile";
+import { loadRepos } from "@/lib/repos";
 
-const repos = mergeRepos(snapshot as RepoSnapshot[], CURATED_REPOS);
+const repos = loadRepos();
 ---
 <WorkspaceLayout
   title="About — Gerald B. Aton"

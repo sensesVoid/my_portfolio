@@ -3,7 +3,6 @@ import { EXPLORE_PROMPT } from "../generated/prompts/explore";
 import { BUILD_PROMPT } from "../generated/prompts/build";
 import { checkRateLimits, hashIp, type KVLike, type Mode } from "./rateLimit";
 import { corsHeaders, isAllowedOrigin } from "./cors";
-import { fetchRepos } from "./repos";
 
 interface Env {
   AI: { run(model: string, input: unknown): Promise<unknown> };
@@ -13,7 +12,6 @@ interface Env {
   FALLBACK_MODEL: string;
   OPENROUTER_MODEL?: string;
   OPENROUTER_API_KEY?: string;
-  GITHUB_TOKEN?: string;
 }
 
 const OPENROUTER_MODEL_DEFAULT = "nvidia/nemotron-3.5-lightning:free";
@@ -50,8 +48,14 @@ function parseSseLine(line: string): string {
   const data = trimmed.slice(5).trim();
   if (!data || data === "[DONE]") return "";
   try {
-    return extractToken(JSON.parse(data) as AiChunk);
-  } catch {
+    const parsed = JSON.parse(data) as AiChunk & { error?: { message?: string; code?: number } };
+    if (parsed.error) {
+      throw new Error(`openrouter_stream_error:${parsed.error.message ?? parsed.error.code ?? "unknown"}`);
+    }
+    return extractToken(parsed);
+  } catch (error) {
+    // Stream errors are fatal; malformed lines are just skipped.
+    if (error instanceof Error && error.message.startsWith("openrouter_stream_error:")) throw error;
     return "";
   }
 }
@@ -103,38 +107,6 @@ async function* readTokens(stream: unknown): AsyncGenerator<string> {
   if (tail) yield tail;
 }
 
-async function* readOpenRouterTokens(stream: ReadableStream<Uint8Array>): AsyncGenerator<string> {
-  const reader = stream.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split("\n");
-      buffer = lines.pop() ?? "";
-      for (const line of lines) {
-        const trimmed = line.trim();
-        if (!trimmed.startsWith("data:")) continue;
-        const data = trimmed.slice(5).trim();
-        if (!data || data === "[DONE]") continue;
-        let parsed: { error?: { message?: string; code?: number }; choices?: { delta?: { content?: string } }[] };
-        try {
-          parsed = JSON.parse(data);
-        } catch {
-          continue;
-        }
-        if (parsed.error) throw new Error(`openrouter_stream_error:${parsed.error.message ?? parsed.error.code ?? "unknown"}`);
-        const text = parsed.choices?.[0]?.delta?.content;
-        if (typeof text === "string" && text) yield text;
-      }
-    }
-  } finally {
-    reader.releaseLock();
-  }
-}
-
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -151,14 +123,6 @@ export default {
 
     if (!isAllowedOrigin(origin, env.ALLOWED_ORIGINS)) {
       return json({ error: "origin_not_allowed" }, 403, {});
-    }
-
-    if (url.pathname === "/api/repos" && request.method === "GET") {
-      try {
-        return json({ repos: await fetchRepos(env.CHAT_HISTORY, env.GITHUB_TOKEN) }, 200, cors);
-      } catch {
-        return json({ error: "github_unavailable" }, 502, cors);
-      }
     }
 
     if (url.pathname === "/api/chat" && request.method === "POST") {
@@ -218,33 +182,15 @@ export default {
           const send = (payload: unknown) =>
             controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
           let emitted = false;
-          const generate = async (model: string) => {
-            const response = await env.AI.run(model, {
-              messages,
-              stream: true,
-              max_tokens: 4096,
-              temperature: 0.25,
-            });
-            for await (const text of readTokens(response)) {
-              emitted = true;
-              send({ type: "token", text });
-            }
-          };
-
-          // OpenAI-compatible streaming via OpenRouter. This free Nemotron
-          // endpoint spends its whole completion budget on reasoning unless it
-          // is switched off explicitly, so we ask for no reasoning and fall
-          // back through quieter settings if a provider rejects the parameter.
-          const generateOpenRouter = async (model: string) => {
-            const reasoningModes: (Record<string, unknown> | undefined)[] = [
-              { enabled: false },
-              { effort: "none" },
-              { effort: "low", exclude: true },
-              undefined,
-            ];
-            let response: Response | null = null;
-            let lastError: unknown = null;
-            for (const reasoning of reasoningModes) {
+          // Stream one model's output. When `gate` is set, hold tokens until
+          // the accumulated text contains `root =`; a root-less reply (bare
+          // assignments or prose) is discarded and reports false so the caller
+          // can re-roll on another model instead of streaming a dead page.
+          const runModel = async (model: string, viaOpenRouter: boolean, gate: boolean): Promise<boolean> => {
+            let source: unknown;
+            if (viaOpenRouter) {
+              // The free Nemotron endpoint burns its whole budget on reasoning
+              // unless explicitly switched off.
               const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
                 method: "POST",
                 headers: {
@@ -260,51 +206,55 @@ export default {
                   stream: true,
                   max_tokens: 6000,
                   temperature: 0.25,
-                  ...(reasoning ? { reasoning } : {}),
+                  reasoning: { enabled: false },
                 }),
               });
-              if (res.ok) {
-                response = res;
-                break;
+              if (!res.ok) throw new Error(`openrouter_${res.status}`);
+              source = res.body!;
+            } else {
+              source = await env.AI.run(model, { messages, stream: true, max_tokens: 4096, temperature: 0.25 });
+            }
+            let text = "";
+            let released = !gate;
+            let count = 0;
+            for await (const chunk of readTokens(source)) {
+              count += 1;
+              text += chunk;
+              if (!released && /(^|\n)\s*root\s*=/.test(text)) {
+                released = true;
+                emitted = true;
+                send({ type: "token", text });
+              } else if (released) {
+                emitted = true;
+                send({ type: "token", text: chunk });
               }
-              lastError = new Error(`openrouter_${res.status}`);
-              // Only parameter problems are worth retrying; auth/rate/5xx fall through.
-              if (res.status !== 400) break;
             }
-            if (!response) throw lastError ?? new Error("openrouter_unavailable");
-            let tokens = 0;
-            for await (const text of readOpenRouterTokens(response.body!)) {
-              tokens += 1;
-              emitted = true;
-              send({ type: "token", text });
-            }
-            if (tokens === 0) throw new Error("openrouter_empty");
+            if (count === 0) throw new Error(viaOpenRouter ? "openrouter_empty" : "model_empty");
+            return released;
           };
 
           try {
             let model: string;
-            let primaryFailed = false;
+            let primaryOk = false;
             if (env.OPENROUTER_API_KEY) {
               model = env.OPENROUTER_MODEL || OPENROUTER_MODEL_DEFAULT;
               try {
-                await generateOpenRouter(model);
+                primaryOk = await runModel(model, true, true);
               } catch (error) {
-                primaryFailed = true;
                 console.error("openrouter_failed", String(error));
               }
             } else {
               model = env.PRIMARY_MODEL;
               try {
-                await generate(model);
+                primaryOk = await runModel(model, false, true);
               } catch {
-                primaryFailed = true;
+                primaryOk = false;
               }
             }
-            if (primaryFailed && !emitted) {
+            if (!primaryOk) {
+              if (emitted) throw new Error("primary stream failed after partial output");
               model = env.FALLBACK_MODEL;
-              await generate(model);
-            } else if (primaryFailed) {
-              throw new Error("primary stream failed after partial output");
+              await runModel(model, false, false);
             }
             if (!emitted) {
               send({ type: "error", message: "Generation returned no output. Try again, or email Gerald." });

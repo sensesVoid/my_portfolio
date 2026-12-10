@@ -4,25 +4,16 @@
 import { z } from "zod/v4";
 import { defineComponent } from "@openuidev/react-lang";
 import { useRepo } from "./RepoData";
-import { repoLead } from "../../lib/repos";
-
-const LANGUAGE_COLORS: Record<string, string> = {
-  rust: "#dea584", python: "#3572a5", typescript: "#3178c6", javascript: "#f1e05a",
-  astro: "#ff5d01", go: "#00add8", shell: "#89e051", "jupyter notebook": "#da5b0b",
-  css: "#663399", html: "#e34c26", java: "#b07219", "c++": "#f34b7d", c: "#555555",
-  ruby: "#701516", php: "#4f5d95", swift: "#f05138", kotlin: "#a97bff", dart: "#00b4ab",
-  vue: "#41b883", svelte: "#ff3e00",
-};
+import { repoLead, languageColor } from "../../lib/repos";
 
 /** GitHub-style language dot so stacks are scannable without reading labels. */
 export function LanguageDot({ language }: { language: string | null }) {
   if (!language) return null;
-  const color = LANGUAGE_COLORS[language.toLowerCase()] ?? "#8b949e";
   return (
     <span
       aria-hidden="true"
       className="inline-block h-2 w-2 shrink-0 rounded-full"
-      style={{ backgroundColor: color }}
+      style={{ backgroundColor: languageColor(language) }}
     />
   );
 }

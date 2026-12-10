@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { mergeRepos, getRepo } from "./repos";
+import { mergeRepos } from "./repos";
 
 const snapshot = [
   { slug: "b", name: "b", description: null, language: "Rust", stars: 1, forks: 0,
@@ -34,10 +34,4 @@ test("uncurated repos are visible and marked not featured", () => {
 test("repos without a README are not shown", () => {
   const repos = mergeRepos(snapshot as any, curated);
   expect(repos.map((r) => r.slug)).not.toContain("undocumented");
-});
-
-test("getRepo finds by slug and returns undefined for unknown", () => {
-  const repos = mergeRepos(snapshot as any, curated);
-  expect(getRepo(repos, "a")?.stars).toBe(5);
-  expect(getRepo(repos, "missing")).toBeUndefined();
 });

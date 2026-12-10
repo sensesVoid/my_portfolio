@@ -39,6 +39,27 @@ test("text-only build replies surface as an error", async () => {
   expect(result.current.error).toMatch(/text instead of a page/i);
 });
 
+test("code-like explore replies without a root are retried once", async () => {
+  const fetchMock = vi.fn(async () => streamResponse([
+    { type: "token", text: 'memory projects = RepoGrid(["sqac"], "Memory Projects")' },
+    { type: "done" },
+  ]));
+  fetchMock.mockImplementationOnce(async () => streamResponse([
+    { type: "token", text: 'memory projects = RepoGrid(["sqac"], "Memory Projects")' },
+    { type: "done" },
+  ]));
+  fetchMock.mockImplementationOnce(async () => streamResponse([
+    { type: "token", text: 'root = ExploreView("Memory projects", [])' },
+    { type: "done" },
+  ]));
+  vi.stubGlobal("fetch", fetchMock);
+  const { result } = renderHook(() => useChat({ mode: "explore", apiUrl: "https://worker.test" }));
+  await act(async () => { await result.current.send("show me the memory projects"); });
+  await waitFor(() => expect(result.current.status).toBe("idle"));
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+  expect(result.current.view).toBe('root = ExploreView("Memory projects", [])');
+});
+
 test("429 becomes a friendly error", async () => {
   vi.stubGlobal("fetch", vi.fn(async () => new Response(
     JSON.stringify({ error: "rate_limited", message: "Demo limit reached." }),

@@ -4,6 +4,7 @@ export type ChatMessage = { role: "user" | "assistant"; content: string; view?: 
 type StorageLike = {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
+  removeItem(key: string): void;
 };
 
 function defaultStorage(): StorageLike | null {

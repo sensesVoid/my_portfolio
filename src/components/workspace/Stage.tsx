@@ -1,27 +1,21 @@
 "use client";
 
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, type ComponentType } from "react";
 import type { Repo } from "../../lib/repos";
 import { SECTION_LABEL, type SectionId } from "./sections";
+import { AboutView, ContactView, OverviewView, PlaygroundView, ServicesView } from "./views/StageViews";
 
-const OverviewView = lazy(() =>
-  import("./views/StageViews").then((module) => ({ default: module.OverviewView })),
-);
-const ServicesView = lazy(() =>
-  import("./views/StageViews").then((module) => ({ default: module.ServicesView })),
-);
-const AboutView = lazy(() =>
-  import("./views/StageViews").then((module) => ({ default: module.AboutView })),
-);
-const ContactView = lazy(() =>
-  import("./views/StageViews").then((module) => ({ default: module.ContactView })),
-);
-const PlaygroundView = lazy(() =>
-  import("./views/StageViews").then((module) => ({ default: module.PlaygroundView })),
-);
 const WorkView = lazy(() =>
   import("./views/WorkView").then((module) => ({ default: module.WorkView })),
 );
+
+const VIEWS: Record<Exclude<SectionId, "work">, ComponentType<{ repos?: Repo[] }>> = {
+  overview: OverviewView,
+  services: ServicesView,
+  playground: PlaygroundView,
+  about: AboutView,
+  contact: ContactView,
+};
 
 export function Stage({
   section, repos, error, onDismissError, onGenerate,
@@ -32,17 +26,10 @@ export function Stage({
   onDismissError?: () => void;
   onGenerate?: () => void;
 }) {
+  const View = section === "work" ? null : VIEWS[section];
   const content = section === "work"
     ? <WorkView repos={repos} />
-    : section === "services"
-      ? <ServicesView />
-      : section === "about"
-        ? <AboutView />
-        : section === "contact"
-          ? <ContactView />
-          : section === "playground"
-            ? <PlaygroundView />
-            : <OverviewView repos={repos} />;
+    : View ? <View repos={repos} /> : null;
 
   return (
     <Suspense fallback={<p className="p-6 font-mono text-xs text-brand-muted">Loading view…</p>}>

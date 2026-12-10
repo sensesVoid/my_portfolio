@@ -6,16 +6,13 @@ import type { Repo } from "../../../lib/repos";
 import { RepoCardView } from "../../genui/RepoComponents";
 import { RepoDataProvider } from "../../genui/RepoData";
 import { FileIcon, GithubIcon, LinkedinIcon, MailIcon } from "../../icons";
+import { languageColor } from "../../../lib/repos";
 
-const STACK_COLORS: Record<string, string> = {
-  Python: "#3572a5",
-  Rust: "#dea584",
-  TypeScript: "#3178c6",
+const STACK_EXTRAS: Record<string, string> = {
   "PostgreSQL / SQLite": "#336791",
   "React / Astro": "#ff5d01",
   OpenUI: "#d9482b",
   "Cloudflare Workers": "#f6821f",
-  Astro: "#ff5d01",
 };
 
 function StackDot({ name }: { name: string }) {
@@ -23,7 +20,7 @@ function StackDot({ name }: { name: string }) {
     <span
       aria-hidden="true"
       className="inline-block h-2 w-2 shrink-0 rounded-full"
-      style={{ backgroundColor: STACK_COLORS[name] ?? "#8b949e" }}
+      style={{ backgroundColor: STACK_EXTRAS[name] ?? languageColor(name) }}
     />
   );
 }

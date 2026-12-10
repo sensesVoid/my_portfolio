@@ -57,12 +57,3 @@ export function FileIcon({ className }: IconProps) {
     </Base>
   );
 }
-
-export function ArrowUpRightIcon({ className = "h-3.5 w-3.5" }: IconProps) {
-  return (
-    <Base className={className}>
-      <path d="M7 7h10v10" />
-      <path d="M7 17 17 7" />
-    </Base>
-  );
-}

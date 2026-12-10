@@ -4,26 +4,13 @@ import { generateSystemPrompt } from "@openuidev/lang-core";
 import { exploreLibrary } from "../src/components/genui/ExploreLibrary";
 import { buildLibrary } from "../src/components/genui/BuildLibrary";
 import { PROFILE } from "../src/data/profile";
-import { hasReadme, excerptLead } from "../src/lib/repos";
+import { hasReadme, excerptLead, type RepoSnapshot } from "../src/lib/repos";
 
 const raw = JSON.parse(
   readFileSync(new URL("../src/data/github-snapshot.json", import.meta.url), "utf8"),
 );
 
-const snapshot = raw as Array<{
-	slug: string;
-	name: string;
-	description: string | null;
-	language: string | null;
-	stars: number;
-	forks: number;
-	pushedAt: string;
-	url: string;
-	homepage: string | null;
-	topics: string[];
-	license: string | null;
-	readmeExcerpt: string | null;
-}>;
+const snapshot = raw as RepoSnapshot[];
 
 const repoIndex = snapshot
   .filter(hasReadme)
@@ -74,7 +61,7 @@ const buildPrompt = generateSystemPrompt({
       "Section order: SiteNav, SplitHero, MediaPanel, IndexList or BentoGrid, StatementBand, ProcessSection, optional PricingTable, FAQ, CTASection, SiteFooter, BriefForm.",
       "Include exactly one MediaPanel, with a seed slugged from the business name, a subject that fits the business (food for bakeries, cafes, and restaurants; workspace for tech and services; architecture for property and design; city for urban brands and retail; nature for outdoor, wellness, and plants), and a short caption. It is a treated photo panel, not evidence.",
       "Arguments are POSITIONAL. Never write name=value or name: value inside a component call; write only the values in signature order.",
-      "Use SplitHero, IndexList, BentoGrid, and StatementBand instead of Hero and FeatureGrid unless a simpler page genuinely fits better. Use IndexList for services and offers; use BentoGrid for features.",
+      "Use SplitHero for the hero, IndexList for services and offers, BentoGrid for features, and StatementBand for rhythm.",
       "Vary the rhythm: alternate dense and open sections. Never center everything or repeat the same block shape twice in a row.",
       "Copy must be concrete and specific to the visitor's business: name real offers, materials, locations, hours, or workflow details they mentioned. Avoid generic marketing filler.",
       "Never use these words: unlock, elevate, seamless, cutting-edge, empower, revolutionize, transform, journey, solutions, innovative, state-of-the-art, tailored, personalized, next-level, game-changer, take your business to the next level.",

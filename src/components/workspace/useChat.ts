@@ -142,9 +142,11 @@ export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
     try {
       const body = { mode, messages: toWire(next), repair: options?.repair };
       let result = await request(body);
-      // Build mode must return a page. The free model occasionally answers with
-      // prose instead; re-roll once silently before surfacing an error.
-      if (mode === "build" && !options?.repair && !result.failed && !result.sawRoot) {
+      // Build must return a page, and code-like Explore replies (assignments
+      // with no root) render as nothing. Re-roll once silently in both cases;
+      // plain prose answers are fine and shown as text.
+      const looksLikeCode = /[A-Za-z_][\w ]*=\s*[A-Z]/.test(result.output);
+      if (!options?.repair && !result.failed && !result.sawRoot && (mode === "build" || looksLikeCode)) {
         result = await request(body);
       }
       const { output, sawRoot, failed } = result;
