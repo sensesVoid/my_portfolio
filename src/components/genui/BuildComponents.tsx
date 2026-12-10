@@ -230,6 +230,38 @@ export function StatementBandView({ statement, support }: { statement: string; s
   );
 }
 
+// Curated Picsum photos (verified subjects: workspaces, architecture, cities).
+// Picked deterministically by seed hash so a business always gets the same
+// image, and random subjects (animals, landscapes) never appear.
+const MEDIA_POOL = [180, 48, 60, 1048, 1076, 1029, 1067, 1060];
+
+export function MediaPanelView({ seed, caption }: { seed: string; caption?: string }) {
+  const slug =
+    encodeURIComponent(
+      seed.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/^-+|-+$/g, "").slice(0, 40),
+    ) || "panel";
+  const hash = [...slug].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  const photoId = MEDIA_POOL[hash % MEDIA_POOL.length];
+  return (
+    <figure className="py-2">
+      <div className="relative aspect-[4/3] overflow-hidden border border-[var(--page-border)] bg-[var(--page-border)]">
+        <img
+          src={`https://picsum.photos/id/${photoId}/960/720`}
+          alt={caption ?? ""}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover contrast-[1.06] grayscale-[0.85] sepia-[0.32]"
+        />
+      </div>
+      {caption ? (
+        <figcaption className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--page-muted)]">
+          {caption}
+        </figcaption>
+      ) : null}
+    </figure>
+  );
+}
+
 export function IndexListView({ title, items }: { title?: string; items: { title: string; body: string }[] }) {
   return (
     <section className="py-8">
@@ -291,6 +323,16 @@ export const StatementBand = defineComponent({
   description: "A full-width statement between sections for rhythm. One grounded sentence plus optional supporting line.",
   props: z.object({ statement: z.string(), support: z.string().optional() }),
   component: ({ props }) => <StatementBandView {...props} />,
+});
+
+export const MediaPanel = defineComponent({
+  name: "MediaPanel",
+  description: "A treated photograph panel (sepia/grayscale) chosen from a curated pool by seed. Include once per page. Seed should be a short slug from the business name; caption is a short factual label.",
+  props: z.object({
+    seed: z.string(),
+    caption: z.string().optional(),
+  }),
+  component: ({ props }) => <MediaPanelView {...props} />,
 });
 
 export const IndexList = defineComponent({

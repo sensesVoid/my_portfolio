@@ -2,7 +2,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
-import { BentoGridView, HeroView, IndexListView, PricingTableView, BriefFormView, SplitHeroView } from "./BuildComponents";
+import { BentoGridView, HeroView, IndexListView, MediaPanelView, PricingTableView, BriefFormView, SplitHeroView } from "./BuildComponents";
 import { OPEN_BRIEF_EVENT } from "../workspace/briefEvents";
 import { buildLibrary } from "./BuildLibrary";
 
@@ -57,6 +57,13 @@ test("bento grid keeps its lead feature", () => {
   ]} />);
   expect(screen.getByText("One price")).toBeInTheDocument();
   expect(screen.getByText("Reports")).toBeInTheDocument();
+});
+
+test("media panel builds a lazy curated image URL", () => {
+  render(<MediaPanelView seed="Clinic Shield Security!" caption="Our clinic" />);
+  const img = screen.getByRole("img", { name: "Our clinic" });
+  expect(img.getAttribute("src")).toMatch(/^https:\/\/picsum\.photos\/id\/(180|48|60|1029|1048|1067|1076|1060)\/960\/720$/);
+  expect(img).toHaveAttribute("loading", "lazy");
 });
 
 test("index list renders numbered services", () => {

@@ -4,19 +4,19 @@
 import { z } from "zod/v4";
 import { createLibrary, defineComponent } from "@openuidev/react-lang";
 import {
-  BentoGrid, BriefForm, CTASection, FAQ, FeatureGrid, Hero, IndexList, MetricsRow,
+  BentoGrid, BriefForm, CTASection, FAQ, FeatureGrid, Hero, IndexList, MediaPanel, MetricsRow,
   PricingTable, ProcessSection, SiteFooter, SiteNav, SplitHero, StatementBand,
 } from "./BuildComponents";
 
 const Section = z.union([
-  SiteNav.ref, SplitHero.ref, Hero.ref, FeatureGrid.ref, BentoGrid.ref, IndexList.ref, StatementBand.ref,
+  SiteNav.ref, SplitHero.ref, Hero.ref, FeatureGrid.ref, BentoGrid.ref, IndexList.ref, MediaPanel.ref, StatementBand.ref,
   MetricsRow.ref, ProcessSection.ref, PricingTable.ref, FAQ.ref, CTASection.ref,
   SiteFooter.ref, BriefForm.ref,
 ]);
 
 export const GeneratedPage = defineComponent({
   name: "GeneratedPage",
-  description: "Root of a generated mini-page. theme is studio or paper. businessName and summary seed the brief. Prefer: SiteNav, SplitHero, IndexList (services/offers) or BentoGrid (features), StatementBand, ProcessSection, optional PricingTable, FAQ, CTASection, SiteFooter, BriefForm.",
+  description: "Root of a generated mini-page. theme is studio or paper. businessName and summary seed the brief. Prefer: SiteNav, SplitHero, MediaPanel, IndexList (services/offers) or BentoGrid (features), StatementBand, ProcessSection, optional PricingTable, FAQ, CTASection, SiteFooter, BriefForm.",
   props: z.object({
     theme: z.enum(["studio", "paper"]),
     businessName: z.string(),
@@ -37,7 +37,7 @@ export const buildLibrary = createLibrary({
   root: "GeneratedPage",
   id: "gerald-build",
   components: [
-    GeneratedPage, SiteNav, SplitHero, Hero, FeatureGrid, BentoGrid, IndexList, StatementBand,
+    GeneratedPage, SiteNav, SplitHero, Hero, FeatureGrid, BentoGrid, IndexList, MediaPanel, StatementBand,
     MetricsRow, ProcessSection, PricingTable, FAQ, CTASection, SiteFooter, BriefForm,
   ],
 });
