@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { repoLead, type Repo } from "../../../lib/repos";
-import { LanguageDot } from "../../genui/RepoComponents";
+import { LanguageMark } from "../../genui/RepoComponents";
 
 function RepoRow({ repo, onOpen, index }: { repo: Repo; onOpen: () => void; index: number }) {
   return (
@@ -18,7 +18,7 @@ function RepoRow({ repo, onOpen, index }: { repo: Repo; onOpen: () => void; inde
         {repo.note && repo.description ? <p className="mt-0.5 text-xs text-brand-muted">{repo.note}</p> : null}
       </div>
       <div className="flex items-center gap-4 font-mono text-[10px] uppercase tracking-[0.1em] text-brand-muted">
-        <span className="flex items-center gap-1.5"><LanguageDot language={repo.language} />{repo.language ?? "—"}</span>
+        <span className="flex items-center gap-1.5"><LanguageMark language={repo.language} />{repo.language ?? "—"}</span>
         <a href={repo.url} target="_blank" rel="noopener noreferrer" className="text-brand-muted hover:text-brand-accent" aria-label={`${repo.name} on GitHub`}>
           ↗
         </a>
@@ -125,7 +125,7 @@ export function WorkView({ repos }: { repos: Repo[] }) {
             <p className="mt-4 border-l-2 border-brand-accent pl-3 text-sm leading-relaxed text-brand-muted">{detail.readmeExcerpt}</p>
           ) : null}
           <dl className="mt-5 grid grid-cols-3 gap-2 border-t border-brand-border pt-3 font-mono text-[10px] uppercase tracking-[0.1em]">
-            <div><dt className="text-brand-muted">Lang</dt><dd className="mt-1 flex items-center gap-1.5 text-brand-text"><LanguageDot language={detail.language} />{detail.language ?? "—"}</dd></div>
+            <div><dt className="text-brand-muted">Lang</dt><dd className="mt-1 flex items-center gap-1.5 text-brand-text"><LanguageMark language={detail.language} />{detail.language ?? "—"}</dd></div>
             <div><dt className="text-brand-muted">License</dt><dd className="mt-1 truncate text-brand-text">{detail.license ?? "None"}</dd></div>
             <div><dt className="text-brand-muted">Updated</dt><dd className="mt-1 text-brand-text">{detail.pushedAt.slice(0, 10)}</dd></div>
           </dl>

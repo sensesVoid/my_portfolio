@@ -6,22 +6,39 @@ import type { Repo } from "../../../lib/repos";
 import { RepoCardView } from "../../genui/RepoComponents";
 import { RepoDataProvider } from "../../genui/RepoData";
 import { FileIcon, GithubIcon, LinkedinIcon, MailIcon } from "../../icons";
+import { BrandIcon, hasBrand } from "../../brandIcons";
 import { languageColor } from "../../../lib/repos";
 
 const STACK_EXTRAS: Record<string, string> = {
-  "PostgreSQL / SQLite": "#336791",
-  "React / Astro": "#ff5d01",
   OpenUI: "#d9482b",
-  "Cloudflare Workers": "#f6821f",
 };
 
-function StackDot({ name }: { name: string }) {
+const STACK_ALIASES: Record<string, string> = {
+  "cloudflare workers": "cloudflare",
+};
+
+/** Trademark logo(s) for a stack item; accent dot when no logo exists (OpenUI). */
+function StackMark({ name }: { name: string }) {
+  const slugs = name
+    .split("/")
+    .map((part) => part.trim().toLowerCase())
+    .map((key) => STACK_ALIASES[key] ?? key);
+  const known = slugs.filter(hasBrand);
+  if (known.length === 0) {
+    return (
+      <span
+        aria-hidden="true"
+        className="inline-block h-2 w-2 shrink-0 rounded-full"
+        style={{ backgroundColor: STACK_EXTRAS[name] ?? languageColor(name) }}
+      />
+    );
+  }
   return (
-    <span
-      aria-hidden="true"
-      className="inline-block h-2 w-2 shrink-0 rounded-full"
-      style={{ backgroundColor: STACK_EXTRAS[name] ?? languageColor(name) }}
-    />
+    <span className="flex items-center gap-1" aria-hidden="true">
+      {known.map((slug) => (
+        <BrandIcon key={slug} slug={slug} className="h-3.5 w-3.5 shrink-0" />
+      ))}
+    </span>
   );
 }
 
@@ -73,7 +90,7 @@ export function OverviewView({ repos }: { repos: Repo[] }) {
               <dd className="mt-0.5 flex flex-wrap gap-x-3 gap-y-1.5 text-sm text-brand-text">
                 {["OpenUI", "Cloudflare Workers", "Astro", "Rust"].map((name) => (
                   <span key={name} className="flex items-center gap-1.5">
-                    <StackDot name={name} />
+                    <StackMark name={name} />
                     {name}
                   </span>
                 ))}
@@ -235,7 +252,7 @@ export function AboutView() {
           <ul className="mt-4 space-y-1.5 text-sm text-brand-text">
             {["Python", "Rust", "TypeScript", "PostgreSQL / SQLite", "React / Astro", "OpenUI", "Cloudflare Workers"].map((item) => (
               <li key={item} className="flex items-center gap-2 border-b border-brand-border/70 pb-1.5">
-                <StackDot name={item} />
+                <StackMark name={item} />
                 {item}
               </li>
             ))}

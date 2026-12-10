@@ -5,10 +5,18 @@ import { z } from "zod/v4";
 import { defineComponent } from "@openuidev/react-lang";
 import { useRepo } from "./RepoData";
 import { repoLead, languageColor } from "../../lib/repos";
+import { BrandIcon, hasBrand } from "../brandIcons";
 
-/** GitHub-style language dot so stacks are scannable without reading labels. */
-export function LanguageDot({ language }: { language: string | null }) {
+const LANG_SLUGS: Record<string, string> = {
+  "jupyter notebook": "jupyter",
+  shell: "gnubash",
+};
+
+/** Trademark logo for a repo language, falling back to the GitHub colour dot. */
+export function LanguageMark({ language }: { language: string | null }) {
   if (!language) return null;
+  const slug = LANG_SLUGS[language.toLowerCase()] ?? language.toLowerCase();
+  if (hasBrand(slug)) return <BrandIcon slug={slug} className="h-3 w-3 shrink-0" />;
   return (
     <span
       aria-hidden="true"
@@ -59,7 +67,7 @@ export function RepoCardView({ slug, note }: { slug: string; note?: string }) {
       </p>
       {note && repo.description ? <p className="mt-3 border-l border-brand-accent pl-2.5 text-xs leading-relaxed text-brand-text">{note}</p> : null}
       <div className="mt-auto flex items-center justify-between gap-3 pt-4 font-mono text-[10px] uppercase tracking-[0.1em] text-brand-muted">
-        <span className="flex items-center gap-1.5"><LanguageDot language={repo.language} />{repo.language ?? "Unknown"}</span>
+        <span className="flex items-center gap-1.5"><LanguageMark language={repo.language} />{repo.language ?? "Unknown"}</span>
         <span>{repo.pushedAt.slice(0, 10)}</span>
       </div>
     </article>
@@ -94,7 +102,7 @@ export function RepoDetailView({ slug }: { slug: string }) {
       ) : null}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-brand-border pt-3">
         <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 font-mono text-[10px] uppercase tracking-[0.1em] text-brand-muted">
-          <LanguageDot language={repo.language} />
+          <LanguageMark language={repo.language} />
           <span>{repo.language ?? "Unknown"}</span>
           <span aria-hidden="true">·</span>
           <span>{repo.license ?? "No license"}</span>
