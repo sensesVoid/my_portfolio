@@ -2,7 +2,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
-import { HeroView, PricingTableView, BriefFormView } from "./BuildComponents";
+import { BentoGridView, HeroView, PricingTableView, BriefFormView, SplitHeroView } from "./BuildComponents";
 import { OPEN_BRIEF_EVENT } from "../workspace/briefEvents";
 import { buildLibrary } from "./BuildLibrary";
 
@@ -37,6 +37,26 @@ test("brief form opens the modal with the business name", async () => {
   expect(handler).toHaveBeenCalledOnce();
   expect((handler.mock.calls[0][0] as CustomEvent).detail.businessName).toBe("Lisbon Roastery");
   window.removeEventListener(OPEN_BRIEF_EVENT, handler);
+});
+
+test("split hero renders highlights and opens the brief", async () => {
+  const handler = vi.fn();
+  window.addEventListener(OPEN_BRIEF_EVENT, handler);
+  render(<SplitHeroView businessName="Lisbon Roastery" headline="Small-batch coffee" subhead="Roasted weekly." ctaLabel="Subscribe" points={["Roasted Tuesdays", "Bike delivery", "Pause anytime"]} />);
+  expect(screen.getByRole("heading", { name: "Small-batch coffee" })).toBeInTheDocument();
+  expect(screen.getByText("Bike delivery")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: /subscribe/i }));
+  expect(handler).toHaveBeenCalledOnce();
+  window.removeEventListener(OPEN_BRIEF_EVENT, handler);
+});
+
+test("bento grid keeps its lead feature", () => {
+  render(<BentoGridView features={[
+    { title: "One price", body: "Unlimited transactions." },
+    { title: "Reports", body: "Monthly." },
+  ]} />);
+  expect(screen.getByText("One price")).toBeInTheDocument();
+  expect(screen.getByText("Reports")).toBeInTheDocument();
 });
 
 test("build library has the generated page root", () => {

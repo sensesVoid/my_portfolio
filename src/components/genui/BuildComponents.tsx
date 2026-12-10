@@ -152,6 +152,59 @@ export function BriefFormView({ businessName, summary }: { businessName: string;
   );
 }
 
+export function SplitHeroView({ businessName, eyebrow, headline, subhead, ctaLabel, points }: {
+  businessName: string; eyebrow?: string; headline: string; subhead: string; ctaLabel: string; points: string[];
+}) {
+  return (
+    <header className="grid gap-6 py-10 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-10">
+      <div>
+        {eyebrow ? <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--page-accent)]">{eyebrow}</p> : null}
+        <h1 className="mt-4 max-w-2xl text-4xl font-medium leading-[0.96] tracking-[-0.045em] text-[var(--page-text)] lg:text-6xl">{headline}</h1>
+        <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-[var(--page-muted)]">{subhead}</p>
+        <button type="button" onClick={() => openBrief({ businessName, summary: subhead })}
+          className="mt-6 inline-flex items-center gap-2 bg-[var(--page-accent)] px-5 py-2.5 text-sm font-medium text-[var(--page-bg)] transition-opacity hover:opacity-90">
+          {ctaLabel} <span aria-hidden="true">→</span>
+        </button>
+      </div>
+      <aside className="bg-[var(--page-accent)] p-6 text-[var(--page-bg)]">
+        <p className="font-mono text-[9px] uppercase tracking-[0.18em] opacity-70">{businessName}</p>
+        <ul className="mt-4 space-y-3">
+          {points.slice(0, 3).map((point) => (
+            <li key={point} className="border-t border-[var(--page-bg)]/25 pt-3 text-sm leading-snug first:border-0 first:pt-0">{point}</li>
+          ))}
+        </ul>
+      </aside>
+    </header>
+  );
+}
+
+export function BentoGridView({ features }: { features: { title: string; body: string }[] }) {
+  return (
+    <section className="grid gap-3 py-8 sm:grid-cols-2 lg:grid-cols-3">
+      {features.map((feature, index) => (
+        <article key={feature.title} className={index === 0
+          ? "bg-[var(--page-text)] p-6 text-[var(--page-bg)] sm:col-span-2"
+          : "border-t border-[var(--page-border)] pt-4"}>
+          <p className="font-mono text-[10px] text-[var(--page-accent)]">0{index + 1}</p>
+          <h3 className={index === 0
+            ? "mt-2 text-xl font-medium tracking-tight text-[var(--page-bg)] lg:text-2xl"
+            : "mt-2 text-base font-medium tracking-tight text-[var(--page-text)]"}>{feature.title}</h3>
+          <p className={index === 0 ? "mt-1.5 text-sm leading-relaxed opacity-75" : "mt-1.5 text-sm leading-relaxed text-[var(--page-muted)]"}>{feature.body}</p>
+        </article>
+      ))}
+    </section>
+  );
+}
+
+export function StatementBandView({ statement, support }: { statement: string; support?: string }) {
+  return (
+    <section className="border-y border-[var(--page-border)] py-10">
+      <p className="max-w-3xl text-2xl font-medium leading-tight tracking-[-0.03em] text-[var(--page-text)] lg:text-3xl">{statement}</p>
+      {support ? <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--page-muted)]">{support}</p> : null}
+    </section>
+  );
+}
+
 export const SiteNav = defineComponent({
   name: "SiteNav",
   description: "Top navigation for the generated page.",
@@ -167,9 +220,35 @@ export const Hero = defineComponent({
     headline: z.string(),
     subhead: z.string(),
     ctaLabel: z.string(),
-    eyebrow: z.string().optional(),
   }),
   component: ({ props }) => <HeroView {...props} />,
+});
+
+export const SplitHero = defineComponent({
+  name: "SplitHero",
+  description: "Asymmetric hero: copy on the left, an accent panel with three short concrete highlights on the right. Prefer this over Hero for a more editorial page.",
+  props: z.object({
+    businessName: z.string(),
+    headline: z.string(),
+    subhead: z.string(),
+    ctaLabel: z.string(),
+    points: z.array(z.string()),
+  }),
+  component: ({ props }) => <SplitHeroView {...props} />,
+});
+
+export const BentoGrid = defineComponent({
+  name: "BentoGrid",
+  description: "Four or five features in an asymmetric bento layout; the first cell is inverted and spans two columns. Prefer this over FeatureGrid.",
+  props: z.object({ features: z.array(z.object({ title: z.string(), body: z.string() })) }),
+  component: ({ props }) => <BentoGridView {...props} />,
+});
+
+export const StatementBand = defineComponent({
+  name: "StatementBand",
+  description: "A full-width statement between sections for rhythm. One grounded sentence plus optional supporting line.",
+  props: z.object({ statement: z.string(), support: z.string().optional() }),
+  component: ({ props }) => <StatementBandView {...props} />,
 });
 
 export const FeatureGrid = defineComponent({

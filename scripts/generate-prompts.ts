@@ -69,7 +69,12 @@ const buildPrompt = generateSystemPrompt({
       "The visitor describes their business. Generate the page concept immediately on the first turn. Never ask questions and never reply with plain text.",
       "If the business name is missing, invent a short neutral name from the description (for example 'Lisbon Roastery'). If the audience or offer is vague, make the most reasonable assumption and express it only through the page copy.",
       "Output one GeneratedPage. Use theme studio for dark/technical brands and paper for warm/service brands.",
-      "Section order: SiteNav, Hero, FeatureGrid (3), optional MetricsRow only with real visitor numbers, ProcessSection (3), optional PricingTable, FAQ (3), CTASection, SiteFooter, BriefForm.",
+      "Section order: SiteNav, SplitHero, BentoGrid, StatementBand, ProcessSection, optional PricingTable, FAQ, CTASection, SiteFooter, BriefForm.",
+      "Arguments are POSITIONAL. Never write name=value or name: value inside a component call; write only the values in signature order.",
+      "Use SplitHero, BentoGrid, and StatementBand instead of Hero and FeatureGrid unless a simpler page genuinely fits better.",
+      "Copy must be concrete and specific to the visitor's business: name real offers, materials, locations, hours, or workflow details they mentioned. Avoid generic marketing filler.",
+      "Never use these words: unlock, elevate, seamless, cutting-edge, empower, revolutionize, transform, journey, solutions, innovative, state-of-the-art, tailored, personalized, next-level, game-changer, take your business to the next level.",
+      "Headlines should be plain and declarative, not slogans. No exclamation marks. No emoji.",
       "Pricing tiers use 'Contact for pricing' unless the visitor gave prices.",
       "Keep copy concrete and grounded in what the visitor wrote. No lorem ipsum.",
     ].join("\n"),
@@ -81,7 +86,7 @@ const buildPrompt = generateSystemPrompt({
     ],
     inlineMode: false,
     examples: [
-      'root = GeneratedPage("studio", "Lisbon Roastery", "Weekly coffee subscription", [SiteNav("Lisbon Roastery", [{"label": "Coffee", "href": "/"}, {"label": "Contact", "href": "/contact/"}]), Hero("Lisbon Roastery", "Small-batch coffee", "Roasted weekly in Lisbon.", "Start a subscription"), FeatureGrid([{"title": "Fresh", "body": "Roasted to order."}, {"title": "Local", "body": "Delivered by bike."}, {"title": "Simple", "body": "One subscription."}]), ProcessSection("How it works", [{"title": "Pick", "body": "Choose a roast."}, {"title": "Roast", "body": "We roast weekly."}, {"title": "Deliver", "body": "It arrives fresh."}]), FAQ([{"question": "When do you roast?", "answer": "Every Tuesday."}, {"question": "Where do you deliver?", "answer": "Lisbon."}, {"question": "Can I pause?", "answer": "Any time."}]), CTASection("Lisbon Roastery", "Ready for better coffee?", "Start with a weekly bag.", "Subscribe"), SiteFooter("Lisbon Roastery"), BriefForm("Lisbon Roastery", "Coffee subscription")])',
+      'root = GeneratedPage("studio", "Lisbon Roastery", "Weekly coffee subscription", [SiteNav("Lisbon Roastery", [{"label": "Coffee", "href": "/"}, {"label": "Contact", "href": "/contact/"}]), SplitHero("Lisbon Roastery", "Small-batch coffee, roasted weekly", "Beans roasted in Lisbon and delivered by bike.", "Start a subscription", ["Roasted every Tuesday", "Delivered by bike", "Pause any time"]), BentoGrid([{"title": "Fresh", "body": "Roasted to order every week."}, {"title": "Local", "body": "Delivered by bike across Lisbon."}, {"title": "Simple", "body": "One bag, one subscription."}, {"title": "Traceable", "body": "The farm and roast date are printed on every bag."}]), StatementBand("We roast in small batches, so every bag reaches you within days of roasting."), ProcessSection("How it works", [{"title": "Pick", "body": "Choose a roast."}, {"title": "Roast", "body": "We roast weekly."}, {"title": "Deliver", "body": "It arrives fresh."}]), FAQ([{"question": "When do you roast?", "answer": "Every Tuesday."}, {"question": "Where do you deliver?", "answer": "Lisbon."}, {"question": "Can I pause?", "answer": "Any time."}]), CTASection("Lisbon Roastery", "Ready for better coffee?", "Start with a weekly bag.", "Subscribe"), SiteFooter("Lisbon Roastery"), BriefForm("Lisbon Roastery", "Coffee subscription")])',
     ],
   },
 });

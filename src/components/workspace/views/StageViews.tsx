@@ -61,7 +61,7 @@ export function OverviewView({ repos }: { repos: Repo[] }) {
           <img
             src="/gerald-aton-portrait.jpg"
             alt="Gerald B. Aton"
-            className="mt-6 aspect-[4/5] w-[200px] border border-brand-border object-cover grayscale"
+            className="mt-6 aspect-[4/5] w-[200px] border border-brand-border object-cover grayscale dark:grayscale-0"
           />
         </aside>
       </section>
