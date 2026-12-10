@@ -2,11 +2,11 @@
   {
     "slug": "ishtar",
     "name": "ishtar",
-    "description": null,
+    "description": "Local-first agentic operating system: Rust + PostgreSQL orchestration, React/OpenUI, OpenCode, Mem_Gods, scheduling, artifacts, MCP, and sandboxed WASM plugins.",
     "language": "Rust",
     "stars": 0,
     "forks": 0,
-    "pushedAt": "2026-12-08T04:09:13Z",
+    "pushedAt": "2026-12-10T07:00:53Z",
     "url": "https://github.com/sensesVoid/ishtar",
     "homepage": null,
     "topics": [],
