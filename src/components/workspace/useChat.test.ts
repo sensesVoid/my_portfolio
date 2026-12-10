@@ -27,16 +27,16 @@ test("send streams openui lang into view", async () => {
   expect(result.current.messages[0].content).toBe("show me sqac");
 });
 
-test("text-only replies stay in the chat", async () => {
+test("text-only build replies surface as an error", async () => {
   vi.stubGlobal("fetch", vi.fn(async () => streamResponse([
     { type: "token", text: "What is the business name?" },
     { type: "done" },
   ])));
   const { result } = renderHook(() => useChat({ mode: "build", apiUrl: "https://worker.test" }));
   await act(async () => { await result.current.send("I need a site"); });
-  await waitFor(() => expect(result.current.status).toBe("idle"));
+  await waitFor(() => expect(result.current.status).toBe("error"));
   expect(result.current.view).toBeNull();
-  expect(result.current.messages[1].content).toBe("What is the business name?");
+  expect(result.current.error).toMatch(/text instead of a page/i);
 });
 
 test("429 becomes a friendly error", async () => {

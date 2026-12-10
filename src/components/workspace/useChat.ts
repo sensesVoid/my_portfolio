@@ -1,16 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { loadMessages, saveMessages, type ChatMessage } from "./session";
+import { loadMessages, loadStoredView, saveMessages, saveStoredView, type ChatMessage } from "./session";
 import type { ChatMode } from "./sections";
 import { createSseParser, type SseEvent } from "./sse";
 
 export type { ChatMessage };
 
+const VIEW_KEY = "genui-view";
+
 // Models occasionally wrap OpenUI Lang in markdown fences despite the prompt.
 // Strip fence lines before rendering so the parser always receives raw code.
 function normalizeView(text: string): string {
   return text.replace(/^\s*```[a-zA-Z-]*\s*$/gm, "").trim();
+}
+
+function hasRoot(text: string): boolean {
+  return /(^|\n)\s*root\s*=/.test(text);
 }
 
 export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
@@ -27,8 +33,15 @@ export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
 
   useEffect(() => {
     setMessages(loadMessages(storageKey));
+    const stored = loadStoredView(VIEW_KEY);
+    if (stored) setView(stored.view);
     setHydrated(true);
   }, [storageKey]);
+
+  const commitView = (text: string) => {
+    setView(text);
+    saveStoredView(VIEW_KEY, { view: text, mode, savedAt: Date.now() });
+  };
 
   useEffect(() => {
     if (hydrated) saveMessages(storageKey, messages);
@@ -60,11 +73,17 @@ export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
     }
 
     let failed = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const flush = () => {
+      timer = null;
+      const clean = normalizeView(output);
+      if (hasRoot(clean)) setView(clean);
+    };
     const parse = createSseParser((event: SseEvent) => {
       if (event.type === "token") {
         output += event.text;
-        const clean = normalizeView(output);
-        if (/(^|\n)\s*root\s*=/.test(clean)) setView(clean);
+        // Re-parsing the whole document per token is expensive; batch paints.
+        if (!timer) timer = setTimeout(flush, 90);
       }
       if (event.type === "error") {
         failed = true;
@@ -80,9 +99,13 @@ export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
       if (done) break;
       parse(decoder.decode(value, { stream: true }));
     }
+    if (timer) {
+      clearTimeout(timer);
+      flush();
+    }
     if (!failed) setStatus("idle");
     const clean = normalizeView(output);
-    return { output: clean, sawRoot: /(^|\n)\s*root\s*=/.test(clean), failed };
+    return { output: clean, sawRoot: hasRoot(clean), failed };
   }
 
   function toWire(messages: ChatMessage[]) {
@@ -97,12 +120,19 @@ export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
       if (failed) return;
       if (sawRoot) {
         setMessages([...next, { role: "assistant", content: "Generated a view.", view: output }]);
-        setView(output);
+        commitView(output);
+      } else if (mode === "build") {
+        const message = "The page generator returned text instead of a page. Try again — the fallback model is ready.";
+        setError(message);
+        setStatus("error");
+        setMessages([...next, { role: "assistant", content: message }]);
       } else {
         setMessages([...next, { role: "assistant", content: output.trim() || "I couldn't finish that. Try again." }]);
       }
     } catch (error) {
       if ((error as Error).name === "AbortError") return;
+      setError((current) => current ?? "The generator could not finish. Try again, or email Gerald.");
+      setStatus("error");
       setMessages([...next, { role: "assistant", content: "The generator could not finish. Try again, or email Gerald." }]);
     }
   }
@@ -110,7 +140,7 @@ export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
   async function repair(invalid: string, errorText: string) {
     try {
       const { output, sawRoot } = await request({ mode, messages: toWire(messages), repair: { invalid, error: errorText } });
-      if (sawRoot) setView(output);
+      if (sawRoot) commitView(output);
     } catch {
       // request already set the visible error state; an abort is harmless.
     }
@@ -124,9 +154,15 @@ export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
   function reset() {
     abortRef.current?.abort();
     setView(null);
+    saveStoredView(VIEW_KEY, null);
     setStatus("idle");
     setError(null);
   }
 
-  return { messages, view, status, error, send, repair, stop, reset };
+  function clearError() {
+    setError(null);
+    setStatus((value) => (value === "streaming" ? value : "idle"));
+  }
+
+  return { messages, view, status, error, send, repair, stop, reset, clearError };
 }

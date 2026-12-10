@@ -24,10 +24,12 @@ const WorkView = lazy(() =>
 );
 
 export function Stage({
-  section, repos, onGenerate,
+  section, repos, error, onDismissError, onGenerate,
 }: {
   section: SectionId;
   repos: Repo[];
+  error?: string | null;
+  onDismissError?: () => void;
   onGenerate?: () => void;
 }) {
   const content = section === "work"
@@ -57,6 +59,17 @@ export function Stage({
               </button>
             ) : null}
           </div>
+          {error ? (
+            <div role="alert" className="mb-8 flex flex-wrap items-start justify-between gap-3 border-l-2 border-brand-warning bg-brand-elevated px-4 py-3">
+              <div>
+                <p className="text-sm text-brand-text">{error}</p>
+                <a href="/contact/" className="mt-1 inline-block font-mono text-[10px] uppercase tracking-[0.12em] text-brand-accent hover:text-brand-accent-hover">Email Gerald</a>
+              </div>
+              {onDismissError ? (
+                <button type="button" onClick={onDismissError} aria-label="Dismiss error" className="font-mono text-[10px] uppercase tracking-[0.12em] text-brand-muted hover:text-brand-text">Dismiss</button>
+              ) : null}
+            </div>
+          ) : null}
           {content}
         </div>
       </div>

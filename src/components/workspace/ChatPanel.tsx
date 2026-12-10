@@ -10,7 +10,7 @@ const STARTERS: Record<ChatMode, string[]> = {
 };
 
 export function ChatPanel({
-  mode, onModeChange, messages, status, error, onSend, onStop, open, onClose,
+  mode, onModeChange, messages, status, error, onSend, onStop, open, onClose, hasView,
 }: {
   mode: ChatMode;
   onModeChange: (mode: ChatMode) => void;
@@ -21,6 +21,7 @@ export function ChatPanel({
   onStop: () => void;
   open: boolean;
   onClose: () => void;
+  hasView: boolean;
 }) {
   const [input, setInput] = useState("");
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -42,6 +43,7 @@ export function ChatPanel({
   }
 
   const transcriptOpen = historyOpen && messages.length > 0;
+  const latest = [...messages].reverse().find((message) => message.role === "assistant");
 
   return (
     <section
@@ -76,6 +78,20 @@ export function ChatPanel({
               <p role="alert" className="border-l-2 border-brand-warning pl-3 text-sm text-brand-warning">
                 {error} <a href="/contact/" className="underline">Contact Gerald</a>.
               </p>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+      {!transcriptOpen && (error || (latest && !hasView)) ? (
+        <div className="mx-auto w-full max-w-5xl px-4 pt-2 lg:px-8">
+          <div className={error ? "border-l-2 border-brand-warning bg-brand-elevated px-3 py-2" : "border-l-2 border-brand-accent bg-brand-elevated px-3 py-2"}>
+            <p role={error ? "alert" : undefined} className="line-clamp-2 text-xs leading-relaxed text-brand-muted">
+              {error ?? latest?.content}
+            </p>
+            {messages.length > 0 ? (
+              <button type="button" onClick={() => setHistoryOpen(true)} className="mt-1 font-mono text-[9px] uppercase tracking-[0.12em] text-brand-accent hover:text-brand-accent-hover">
+                Open transcript
+              </button>
             ) : null}
           </div>
         </div>

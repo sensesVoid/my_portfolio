@@ -103,6 +103,38 @@ async function* readTokens(stream: unknown): AsyncGenerator<string> {
   if (tail) yield tail;
 }
 
+async function* readOpenRouterTokens(stream: ReadableStream<Uint8Array>): AsyncGenerator<string> {
+  const reader = stream.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() ?? "";
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed.startsWith("data:")) continue;
+        const data = trimmed.slice(5).trim();
+        if (!data || data === "[DONE]") continue;
+        let parsed: { error?: { message?: string; code?: number }; choices?: { delta?: { content?: string } }[] };
+        try {
+          parsed = JSON.parse(data);
+        } catch {
+          continue;
+        }
+        if (parsed.error) throw new Error(`openrouter_stream_error:${parsed.error.message ?? parsed.error.code ?? "unknown"}`);
+        const text = parsed.choices?.[0]?.delta?.content;
+        if (typeof text === "string" && text) yield text;
+      }
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -195,12 +227,20 @@ export default {
             }
           };
 
-          // OpenAI-compatible streaming via OpenRouter. Reasoning runs at low
-          // effort and is excluded from the response, so only the final
-          // OpenUI Lang content is forwarded. If a provider rejects the
-          // reasoning parameter (HTTP 400), retry once without it.
+          // OpenAI-compatible streaming via OpenRouter. This free Nemotron
+          // endpoint spends its whole completion budget on reasoning unless it
+          // is switched off explicitly, so we ask for no reasoning and fall
+          // back through quieter settings if a provider rejects the parameter.
           const generateOpenRouter = async (model: string) => {
-            const attempt = async (withReasoning: boolean) => {
+            const reasoningModes: (Record<string, unknown> | undefined)[] = [
+              { enabled: false },
+              { effort: "none" },
+              { effort: "low", exclude: true },
+              undefined,
+            ];
+            let response: Response | null = null;
+            let lastError: unknown = null;
+            for (const reasoning of reasoningModes) {
               const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
                 method: "POST",
                 headers: {
@@ -214,25 +254,27 @@ export default {
                   model,
                   messages,
                   stream: true,
-                  max_tokens: 4096,
+                  max_tokens: 6000,
                   temperature: 0.25,
-                  ...(withReasoning ? { reasoning: { effort: "low", exclude: true } } : {}),
+                  ...(reasoning ? { reasoning } : {}),
                 }),
               });
-              if (!res.ok) throw new Error(`openrouter_${res.status}`);
-              return res;
-            };
-            let res: Response;
-            try {
-              res = await attempt(true);
-            } catch (error) {
-              if (String(error).includes("_400")) res = await attempt(false);
-              else throw error;
+              if (res.ok) {
+                response = res;
+                break;
+              }
+              lastError = new Error(`openrouter_${res.status}`);
+              // Only parameter problems are worth retrying; auth/rate/5xx fall through.
+              if (res.status !== 400) break;
             }
-            for await (const text of readTokens(res.body)) {
+            if (!response) throw lastError ?? new Error("openrouter_unavailable");
+            let tokens = 0;
+            for await (const text of readOpenRouterTokens(response.body!)) {
+              tokens += 1;
               emitted = true;
               send({ type: "token", text });
             }
+            if (tokens === 0) throw new Error("openrouter_empty");
           };
 
           try {

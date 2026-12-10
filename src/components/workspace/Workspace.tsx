@@ -10,6 +10,7 @@ import { Sidebar } from "./Sidebar";
 import { Stage } from "./Stage";
 import { ThemeToggle, applyTheme, type ThemeName } from "./ThemeToggle";
 import { useChat } from "./useChat";
+import { loadStoredView } from "./session";
 import type { ChatMode, SectionId } from "./sections";
 
 const GeneratedCanvas = lazy(() =>
@@ -32,6 +33,13 @@ export function Workspace({
   // The blocking ThemeScript sets data-theme before paint; mirror it into state.
   useEffect(() => {
     setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+  }, []);
+
+  // Restore the mode that produced a persisted view so the canvas renders
+  // with the matching component library after navigation.
+  useEffect(() => {
+    const stored = loadStoredView("genui-view");
+    if (stored) setMode(stored.mode);
   }, []);
 
   function toggleTheme() {
@@ -84,6 +92,7 @@ export function Workspace({
               repos={repos}
               generation={generation}
               onBack={chat.reset}
+              onDelete={chat.reset}
               onRegenerate={() => send("Regenerate this view.")}
               onRepair={chat.repair}
             />
@@ -92,6 +101,8 @@ export function Workspace({
           <Stage
             section={section}
             repos={repos}
+            error={chat.error}
+            onDismissError={chat.clearError}
             onGenerate={section === "work"
               ? () => send("Generate a visual repo browser for Gerald's featured work using the repo index. Static cards, no interactions.")
               : undefined}
@@ -107,6 +118,7 @@ export function Workspace({
           error={chat.error}
           onSend={send}
           onStop={chat.stop}
+          hasView={Boolean(chat.view)}
         />
         </main>
       </div>

@@ -37,3 +37,34 @@ export function saveMessages(key: string, messages: ChatMessage[], storage: Stor
     // Storage can be full or disabled; chat still works in memory.
   }
 }
+
+export type StoredView = { view: string; mode: "explore" | "build"; savedAt: number };
+
+export function loadStoredView(key: string, storage: StorageLike | null = defaultStorage()): StoredView | null {
+  if (!storage) return null;
+  try {
+    const parsed = JSON.parse(storage.getItem(key) ?? "null");
+    if (!parsed || typeof parsed.view !== "string") return null;
+    return {
+      view: parsed.view,
+      mode: parsed.mode === "build" ? "build" : "explore",
+      savedAt: typeof parsed.savedAt === "number" ? parsed.savedAt : 0,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveStoredView(
+  key: string,
+  value: StoredView | null,
+  storage: StorageLike | null = defaultStorage(),
+) {
+  if (!storage) return;
+  try {
+    if (value) storage.setItem(key, JSON.stringify(value));
+    else storage.removeItem(key);
+  } catch {
+    // Persistence is best-effort.
+  }
+}

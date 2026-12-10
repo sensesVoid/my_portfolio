@@ -11,7 +11,7 @@ import type { ChatMode } from "./sections";
 type ParseError = { message?: string };
 
 export function GeneratedCanvas({
-  mode, response, isStreaming, repos, generation, onBack, onRegenerate, onRepair,
+  mode, response, isStreaming, repos, generation, onBack, onDelete, onRegenerate, onRepair,
 }: {
   mode: ChatMode;
   response: string;
@@ -19,6 +19,7 @@ export function GeneratedCanvas({
   repos: Repo[];
   generation: number;
   onBack: () => void;
+  onDelete: () => void;
   onRegenerate: () => void;
   onRepair: (invalid: string, error: string) => void;
 }) {
@@ -58,6 +59,10 @@ export function GeneratedCanvas({
           </p>
         </div>
         <div className="flex items-center gap-4">
+          <button type="button" onClick={onDelete} aria-label="Discard generated view" title="Discard generated view"
+            className="flex h-6 w-6 items-center justify-center border border-brand-border font-mono text-xs text-brand-muted transition-colors hover:border-brand-accent hover:text-brand-accent">
+            ×
+          </button>
           <button type="button" onClick={onRegenerate} className="font-mono text-[10px] uppercase tracking-[0.14em] text-brand-muted transition-colors hover:text-brand-text">
             Regenerate
           </button>

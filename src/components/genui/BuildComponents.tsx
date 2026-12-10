@@ -23,8 +23,8 @@ export function SiteNavView({ businessName, links }: { businessName: string; lin
   );
 }
 
-export function HeroView({ businessName, eyebrow, headline, subhead, ctaLabel }: {
-  businessName: string; eyebrow?: string; headline: string; subhead: string; ctaLabel: string;
+export function HeroView({ businessName, headline, subhead, ctaLabel, eyebrow }: {
+  businessName: string; headline: string; subhead: string; ctaLabel: string; eyebrow?: string;
 }) {
   return (
     <header className="py-10">
@@ -164,10 +164,10 @@ export const Hero = defineComponent({
   description: "Page hero with the business name, a headline, subhead, and one CTA.",
   props: z.object({
     businessName: z.string(),
-    eyebrow: z.string().optional(),
     headline: z.string(),
     subhead: z.string(),
     ctaLabel: z.string(),
+    eyebrow: z.string().optional(),
   }),
   component: ({ props }) => <HeroView {...props} />,
 });
