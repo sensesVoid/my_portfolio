@@ -1,6 +1,6 @@
 "use client";
 
-import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { PROFILE } from "../../data/profile";
 import type { Repo } from "../../lib/repos";
 import { BriefModal } from "./BriefModal";
@@ -77,6 +77,21 @@ export function Workspace({
     const stored = loadStoredView("genui-view");
     if (stored) setMode(stored.mode);
   }, []);
+
+  // On narrow screens the chat is a full-screen drawer. Close it when a
+  // generation succeeds so the new page is actually visible; keep it open on
+  // error so the failure stays in view.
+  const wasStreamingRef = useRef(false);
+  useEffect(() => {
+    if (chat.status === "streaming") {
+      wasStreamingRef.current = true;
+      return;
+    }
+    if (wasStreamingRef.current && chat.status === "idle" && chat.view) {
+      setChatOpen(false);
+    }
+    wasStreamingRef.current = false;
+  }, [chat.status, chat.view]);
 
   function toggleTheme() {
     const next: ThemeName = theme === "dark" ? "light" : "dark";
