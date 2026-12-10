@@ -96,10 +96,32 @@ export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
 
     const reader = response.body!.getReader();
     const decoder = new TextDecoder();
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      parse(decoder.decode(value, { stream: true }));
+    // A stalled stream must not spin forever: abort after 75s of silence and
+    // surface it as a failure instead of hanging on "Composing interface…".
+    let timedOut = false;
+    let stall: ReturnType<typeof setTimeout> | null = null;
+    const armStall = () => {
+      if (stall) clearTimeout(stall);
+      stall = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, 75_000);
+    };
+    armStall();
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        armStall();
+        parse(decoder.decode(value, { stream: true }));
+      }
+    } catch (error) {
+      if (!timedOut) throw error;
+      failed = true;
+      setError("The generator took too long. Try again, or email Gerald.");
+      setStatus("error");
+    } finally {
+      if (stall) clearTimeout(stall);
     }
     if (timer) {
       clearTimeout(timer);
@@ -118,7 +140,14 @@ export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
     const next = [...messages, { role: "user" as const, content: text }];
     setMessages(next);
     try {
-      const { output, sawRoot, failed } = await request({ mode, messages: toWire(next), repair: options?.repair });
+      const body = { mode, messages: toWire(next), repair: options?.repair };
+      let result = await request(body);
+      // Build mode must return a page. The free model occasionally answers with
+      // prose instead; re-roll once silently before surfacing an error.
+      if (mode === "build" && !options?.repair && !result.failed && !result.sawRoot) {
+        result = await request(body);
+      }
+      const { output, sawRoot, failed } = result;
       if (failed) return;
       if (sawRoot) {
         setMessages([...next, { role: "assistant", content: "Generated a view.", view: output }]);

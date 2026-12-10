@@ -1,6 +1,6 @@
 "use client";
 
-import { lazy, Suspense, useEffect, useState } from "react";
+import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { PROFILE } from "../../data/profile";
 import type { Repo } from "../../lib/repos";
 import { BriefModal } from "./BriefModal";
@@ -16,6 +16,42 @@ import type { ChatMode, SectionId } from "./sections";
 const GeneratedCanvas = lazy(() =>
   import("./GeneratedCanvas").then((module) => ({ default: module.GeneratedCanvas })),
 );
+
+// After a deploy, a tab that is still running the previous HTML can request a
+// chunk that no longer exists. Reload once so it picks up the current build
+// instead of sitting on a blank canvas with no error.
+class CanvasBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error: Error) {
+    if (!/chunk|dynamically imported|Failed to fetch/i.test(error.message)) return;
+    try {
+      const last = Number(sessionStorage.getItem("genui-reload-at") ?? 0);
+      if (Date.now() - last < 30_000) return;
+      sessionStorage.setItem("genui-reload-at", String(Date.now()));
+      window.location.reload();
+    } catch {
+      // storage unavailable: the fallback below still offers a manual reload.
+    }
+  }
+
+  render() {
+    if (this.state.failed) {
+      return (
+        <p className="p-6 font-mono text-xs text-brand-muted">
+          This view couldn't load.{" "}
+          <a href="" onClick={(event) => { event.preventDefault(); window.location.reload(); }} className="underline">Refresh the page</a>{" "}
+          to pick up the latest version.
+        </p>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 export function Workspace({
   section, repos, apiUrl = import.meta.env.PUBLIC_GENUI_API_URL ?? "http://localhost:8787",
@@ -84,7 +120,8 @@ export function Workspace({
         <Sidebar active={section} repoCount={repos.length} />
         <main className="flex min-h-0 min-w-0 flex-1 flex-col">
         {chat.view ? (
-          <Suspense fallback={<p className="p-6 font-mono text-xs text-brand-muted">Loading renderer…</p>}>
+          <CanvasBoundary>
+            <Suspense fallback={<p className="p-6 font-mono text-xs text-brand-muted">Loading renderer…</p>}>
             <GeneratedCanvas
               key={generation}
               mode={mode}
@@ -96,7 +133,8 @@ export function Workspace({
               onRegenerate={() => send("Regenerate this view.")}
               onRepair={chat.repair}
             />
-          </Suspense>
+            </Suspense>
+          </CanvasBoundary>
         ) : (
           <Stage
             section={section}

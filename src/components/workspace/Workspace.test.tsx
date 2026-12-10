@@ -12,7 +12,11 @@ vi.mock("@openuidev/react-lang", async (importOriginal) => {
   };
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  sessionStorage.clear();
+  localStorage.clear();
+});
 
 function sse(events: unknown[]) {
   return events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join("");
@@ -106,6 +110,29 @@ test("mobile menu exposes the sections", async () => {
   const nav = screen.getByRole("navigation", { name: /mobile sections/i });
   expect(nav).toHaveTextContent("Services");
   expect(nav).toHaveTextContent("Playground");
+});
+
+test("build retries once when the model answers with prose instead of a page", async () => {
+  const fetchMock = vi.fn(async () => new Response(
+    sse([{ type: "token", text: "Here is a concept for your firm." }, { type: "done" }]),
+    { status: 200, headers: { "Content-Type": "text/event-stream" } },
+  ));
+  fetchMock.mockImplementationOnce(async () => new Response(
+    sse([{ type: "token", text: "Here is a concept for your firm." }, { type: "done" }]),
+    { status: 200, headers: { "Content-Type": "text/event-stream" } },
+  ));
+  fetchMock.mockImplementationOnce(async () => new Response(
+    sse([{ type: "token", text: 'root = GeneratedPage("studio", "Lumen", "Security", [])' }, { type: "done" }]),
+    { status: 200, headers: { "Content-Type": "text/event-stream" } },
+  ));
+  vi.stubGlobal("fetch", fetchMock);
+  const user = userEvent.setup();
+  render(<Workspace section="playground" repos={[]} apiUrl="https://worker.test" />);
+  await user.type(screen.getByPlaceholderText(/describe your business/i), "A boutique cybersecurity firm");
+  await user.click(screen.getByRole("button", { name: "Send" }));
+  await waitFor(() => expect(screen.getByTestId("renderer")).toHaveTextContent("GeneratedPage"));
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
 
 test("GeneratedCanvas still works after stage update", async () => {
