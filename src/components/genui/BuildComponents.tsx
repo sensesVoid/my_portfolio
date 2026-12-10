@@ -230,18 +230,28 @@ export function StatementBandView({ statement, support }: { statement: string; s
   );
 }
 
-// Curated Picsum photos (verified subjects: workspaces, architecture, cities).
-// Picked deterministically by seed hash so a business always gets the same
-// image, and random subjects (animals, landscapes) never appear.
-const MEDIA_POOL = [180, 48, 60, 1048, 1076, 1029, 1067, 1060];
+// Curated Picsum photos (subjects verified by eye). Picked deterministically
+// by seed hash within the model's declared subject category, so a bakery gets
+// food/coffee photography and a tech firm gets a workspace — never animals or
+// random landscapes.
+const MEDIA_POOLS = {
+  workspace: [8, 180, 60, 48],
+  food: [42, 292, 425, 1060, 312, 488],
+  architecture: [1048, 1076],
+  city: [1029, 1067, 57, 376, 195, 122],
+  nature: [216, 235, 530],
+} as const;
 
-export function MediaPanelView({ seed, caption }: { seed: string; caption?: string }) {
+export type MediaSubject = keyof typeof MEDIA_POOLS;
+
+export function MediaPanelView({ seed, subject, caption }: { seed: string; subject?: MediaSubject; caption?: string }) {
   const slug =
     encodeURIComponent(
       seed.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/^-+|-+$/g, "").slice(0, 40),
     ) || "panel";
+  const pool = MEDIA_POOLS[subject ?? "workspace"] ?? MEDIA_POOLS.workspace;
   const hash = [...slug].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-  const photoId = MEDIA_POOL[hash % MEDIA_POOL.length];
+  const photoId = pool[hash % pool.length];
   return (
     <figure className="py-2">
       <div className="relative aspect-[4/3] overflow-hidden border border-[var(--page-border)] bg-[var(--page-border)]">
@@ -327,9 +337,10 @@ export const StatementBand = defineComponent({
 
 export const MediaPanel = defineComponent({
   name: "MediaPanel",
-  description: "A treated photograph panel (sepia/grayscale) chosen from a curated pool by seed. Include once per page. Seed should be a short slug from the business name; caption is a short factual label.",
+  description: "A treated photograph panel (sepia/grayscale). Include once per page. Seed is a short slug from the business name; subject fits the business: workspace (tech/services), food (bakery/cafe/restaurant), architecture (property/design), city (urban/retail), nature (outdoor/wellness). Caption is a short factual label.",
   props: z.object({
     seed: z.string(),
+    subject: z.enum(["workspace", "food", "architecture", "city", "nature"]).optional(),
     caption: z.string().optional(),
   }),
   component: ({ props }) => <MediaPanelView {...props} />,

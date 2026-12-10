@@ -59,11 +59,17 @@ test("bento grid keeps its lead feature", () => {
   expect(screen.getByText("Reports")).toBeInTheDocument();
 });
 
-test("media panel builds a lazy curated image URL", () => {
-  render(<MediaPanelView seed="Clinic Shield Security!" caption="Our clinic" />);
-  const img = screen.getByRole("img", { name: "Our clinic" });
-  expect(img.getAttribute("src")).toMatch(/^https:\/\/picsum\.photos\/id\/(180|48|60|1029|1048|1067|1076|1060)\/960\/720$/);
+test("media panel picks a photo from the declared subject pool", () => {
+  render(<MediaPanelView seed="Sunrise Bakery" subject="food" caption="Fresh daily" />);
+  const img = screen.getByRole("img", { name: "Fresh daily" });
+  expect(img.getAttribute("src")).toMatch(/^https:\/\/picsum\.photos\/id\/(42|292|425|1060|312|488)\/960\/720$/);
   expect(img).toHaveAttribute("loading", "lazy");
+});
+
+test("media panel defaults to the workspace pool", () => {
+  render(<MediaPanelView seed="Clinic Shield" caption="Ops" />);
+  const img = screen.getByRole("img", { name: "Ops" });
+  expect(img.getAttribute("src")).toMatch(/^https:\/\/picsum\.photos\/id\/(8|180|60|48)\/960\/720$/);
 });
 
 test("index list renders numbered services", () => {
