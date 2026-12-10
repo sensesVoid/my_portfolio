@@ -36,7 +36,11 @@ function StackMark({ name }: { name: string }) {
   return (
     <span className="flex items-center gap-1" aria-hidden="true">
       {known.map((slug) => (
-        <BrandIcon key={slug} slug={slug} className="h-3.5 w-3.5 shrink-0" />
+        <BrandIcon
+          key={slug}
+          slug={slug}
+          className={slug === "openui" ? "h-5 w-6 shrink-0" : "h-3.5 w-3.5 shrink-0"}
+        />
       ))}
     </span>
   );
