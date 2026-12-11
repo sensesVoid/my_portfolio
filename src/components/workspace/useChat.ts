@@ -5,7 +5,7 @@ import { loadMessages, loadStoredView, saveMessages, saveStoredView, type ChatMe
 import type { ChatMode } from "./sections";
 import { createSseParser, type SseEvent } from "./sse";
 import {
-  BUILD_QUESTIONS, composeBuildBrief, deriveIntake, isSkipAnswer, type BuildIntake,
+  composeBuildBrief, deriveIntake, detectBuildKind, isSkipAnswer, questionsForKind, type BuildIntake,
 } from "./buildIntake";
 
 export type { ChatMessage };
@@ -199,21 +199,26 @@ export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
         setMessages(next);
         return generate(next, { brief: retry.brief });
       }
-      setIntake({ business: text, answers: [] });
+      const kind = detectBuildKind(text);
+      const questions = questionsForKind(kind);
+      setIntake({ business: text, answers: [], kind });
       setMessages([
         ...messages,
         { role: "user" as const, content: text },
         {
           role: "assistant" as const,
-          content: `Three quick questions before I build it, so the page fits your business instead of looking like everyone else's.\n\n${BUILD_QUESTIONS[0].question}`,
+          content: kind === "dashboard"
+            ? `Three quick questions before I build it, so the dashboard answers the right decisions at a glance.\n\n${questions[0].question}`
+            : `Three quick questions before I build it, so the page fits your business instead of looking like everyone else's.\n\n${questions[0].question}`,
         },
       ]);
       return;
     }
     if (isSkipAnswer(text)) {
       const answers = [...intake.answers];
-      while (answers.length < BUILD_QUESTIONS.length) answers.push("");
-      const brief = composeBuildBrief(intake.business, answers);
+      const questionCount = questionsForKind(intake.kind ?? "page").length;
+      while (answers.length < questionCount) answers.push("");
+      const brief = composeBuildBrief(intake.business, answers, intake.kind);
       const next = [...messages, { role: "user" as const, content: text }];
       setIntake(null);
       setMessages(next);
@@ -221,16 +226,17 @@ export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
       return generate(next, { brief });
     }
     const answers = [...intake.answers, text];
-    if (answers.length < BUILD_QUESTIONS.length) {
-      setIntake({ business: intake.business, answers });
+    const questions = questionsForKind(intake.kind ?? "page");
+    if (answers.length < questions.length) {
+      setIntake({ business: intake.business, answers, kind: intake.kind });
       setMessages([
         ...messages,
         { role: "user" as const, content: text },
-        { role: "assistant" as const, content: BUILD_QUESTIONS[answers.length].question },
+        { role: "assistant" as const, content: questions[answers.length].question },
       ]);
       return;
     }
-    const brief = composeBuildBrief(intake.business, answers);
+    const brief = composeBuildBrief(intake.business, answers, intake.kind);
     const next = [...messages, { role: "user" as const, content: text }];
     setIntake(null);
     setMessages(next);

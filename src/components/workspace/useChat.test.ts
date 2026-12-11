@@ -72,6 +72,33 @@ test("skip at the first question generates immediately with an inferred archetyp
   expect(result.current.intake).toBeNull();
 });
 
+test("a dashboard request runs the dashboard intake and briefs a dashboard, not a page", async () => {
+  const fetchMock = vi.fn(async () => streamResponse([
+    { type: "token", text: 'root = GeneratedPage("studio", "Bakery Ops", "Sales dashboard", [])' },
+    { type: "done" },
+  ]));
+  vi.stubGlobal("fetch", fetchMock);
+  const { result } = renderHook(() => useChat({ mode: "build", apiUrl: "https://worker.test" }));
+  await act(async () => { await result.current.send("I need a metrics dashboard for my bakery"); });
+  expect(fetchMock).not.toHaveBeenCalled();
+  expect(result.current.intake?.kind).toBe("dashboard");
+  expect(result.current.messages.at(-1)?.content).toContain("dashboard feel like");
+  await act(async () => { await result.current.send("Bold and technical"); });
+  expect(result.current.messages.at(-1)?.content).toContain("decision");
+  await act(async () => { await result.current.send("Revenue and sales"); });
+  expect(result.current.messages.at(-1)?.content).toContain("numbers and tables");
+  await act(async () => { await result.current.send("Sales trend"); });
+  await waitFor(() => expect(result.current.status).toBe("idle"));
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  const body = JSON.parse((fetchMock.mock.calls[0][1] as { body: string }).body);
+  const brief = body.messages.at(-1).content as string;
+  expect(brief).toContain("KIND (binding): dashboard");
+  expect(brief).toContain("NOT a marketing web page");
+  expect(brief).toContain("KpiGrid");
+  expect(brief).toContain("DataTable");
+  expect(brief).toContain("sample=true");
+});
+
 test("text-only build replies surface as an error", async () => {
   vi.stubGlobal("fetch", vi.fn(async () => streamResponse([
     { type: "token", text: "What is the business name?" },

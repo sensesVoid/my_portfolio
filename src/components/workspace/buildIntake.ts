@@ -34,12 +34,48 @@ export const BUILD_QUESTIONS: BuildQuestion[] = [
   },
 ];
 
-export type BuildIntake = { business: string; answers: string[] };
+export type BuildKind = "page" | "dashboard";
+
+export const BUILD_DASHBOARD_QUESTIONS: BuildQuestion[] = [
+  {
+    id: "style",
+    question: "What should this dashboard feel like?",
+    hint: "Pick one — or type your own words.",
+    options: ["Warm and local", "Bold and technical", "Calm and premium", "Playful and bright", "Natural and fresh"],
+  },
+  {
+    id: "goal",
+    question: "What decision should it answer at a glance?",
+    hint: "The KPI row is built around this.",
+    options: ["Revenue and sales", "Bookings and customers", "Team activity", "Stock and orders", "Support and tickets"],
+  },
+  {
+    id: "proof",
+    question: "Which numbers and tables must it show?",
+    hint: "Charts, tables, and recent activity follow from this.",
+    options: ["Sales trend", "Top customers", "Recent activity", "Tasks by status", "Stock levels"],
+  },
+];
+
+export function questionsForKind(kind: BuildKind): BuildQuestion[] {
+  return kind === "dashboard" ? BUILD_DASHBOARD_QUESTIONS : BUILD_QUESTIONS;
+}
+
+/** Dashboard/app intent in the visitor's own words — these get an app surface, not a marketing page. */
+export function detectBuildKind(text: string): BuildKind {
+  return /\b(dashboards?|analytics|metrics?|kpis?|admin panel|internal tool|back[- ]office|monitoring|tracking tool|insights?|charts?|graphs?)\b/i.test(text)
+    ? "dashboard"
+    : "page";
+}
+
+export type BuildIntake = { business: string; answers: string[]; kind?: BuildKind };
 
 export function intakeQuestionFor(intake: BuildIntake | null): (BuildQuestion & { index: number }) | null {
-  if (!intake || intake.answers.length >= BUILD_QUESTIONS.length) return null;
+  if (!intake) return null;
+  const questions = questionsForKind(intake.kind ?? "page");
+  if (intake.answers.length >= questions.length) return null;
   const index = intake.answers.length;
-  return { ...BUILD_QUESTIONS[index], index };
+  return { ...questions[index], index };
 }
 
 export function isSkipAnswer(text: string): boolean {
@@ -130,12 +166,26 @@ export function inferArchetype(business: string, styleAnswer = ""): BuildArchety
  * final user message so the brief is self-contained even if the Worker trims
  * chat history; the transcript keeps the readable Q&A.
  */
-export function composeBuildBrief(business: string, answers: string[]): string {
+export function composeBuildBrief(business: string, answers: string[], kind?: BuildKind): string {
   const [style = "", goal = "", proof = ""] = answers;
   const archetype = inferArchetype(business, style);
+  const resolvedKind = kind ?? detectBuildKind(`${business} ${answers.join(" ")}`);
+  if (resolvedKind === "dashboard") {
+    return [
+      "BUILD BRIEF — generate the dashboard now. No questions, no prose, raw OpenUI Lang only.",
+      `Business: ${business.trim()}`,
+      `Style: ${style.trim() || archetype.label}`,
+      `Decision at a glance: ${goal.trim() || "See the key numbers"} — the KPI row answers this.`,
+      `Must show: ${proof.trim() || "Totals, a trend, and recent activity"}.`,
+      "KIND (binding): dashboard — build an app dashboard surface, NOT a marketing web page. No hero, no StatementBand, no GalleryStrip.",
+      `ARCHETYPE (binding): ${archetype.id} — theme "${archetype.theme}". Section recipe: SiteNav (app section links: Overview, Reports, Customers, Settings), KpiGrid, BarChart, LineChart, DataTable, ActivityList, BriefForm. Keep at least one chart and the table; drop LineChart only if no time-series fits. Add a LeadForm only if the dashboard needs data entry.`,
+      "Data rules: chart values are numbers (unquoted). Use numbers the visitor supplied exactly. If none were supplied, the data is concept data: set sample=true on BarChart/LineChart/DonutChart, caption “Sample data” on DataTable, and never describe sample numbers as the business's real results in copy.",
+      "Do not fall back to a marketing-page template. A different archetype theme must produce a visibly different dashboard.",
+    ].join("\n");
+  }
   const goalText = goal.trim() || "Send an enquiry";
   const proofText = proof.trim() || "Your services";
-  return [
+  const lines = [
     "BUILD BRIEF — generate the page now. No questions, no prose, raw OpenUI Lang only.",
     `Business: ${business.trim()}`,
     `Style: ${style.trim() || archetype.label}`,
@@ -144,7 +194,11 @@ export function composeBuildBrief(business: string, answers: string[]): string {
     `ARCHETYPE (binding): ${archetype.id} — theme "${archetype.theme}", hero ${archetype.hero}. Use exactly this theme and hero component, and this section recipe: ${archetype.recipe}.`,
     `Media: ${archetype.media}. Seed from a slug of the business name; caption is a short factual label.`,
     "Do not fall back to a default template. A different archetype must produce a visibly different page.",
-  ].join("\n");
+  ];
+  if (/\b(forms?|booking|sign ?up|contact form|enquiry form)\b/i.test(`${business} ${answers.join(" ")}`)) {
+    lines.push("FORM (binding): the visitor asked for a form — include a LeadForm with fields matching the goal (for example name, email, and a request/message field), placed before BriefForm.");
+  }
+  return lines.join("\n");
 }
 
 /**
@@ -156,10 +210,11 @@ export function composeBuildBrief(business: string, answers: string[]): string {
 export function deriveIntake(
   messages: { role: "user" | "assistant"; content: string }[],
 ): BuildIntake | null {
+  const allQuestions = [...BUILD_QUESTIONS, ...BUILD_DASHBOARD_QUESTIONS];
   const asked = messages.filter(
     (message) =>
       message.role === "assistant" &&
-      BUILD_QUESTIONS.some((question) => message.content.includes(question.question)),
+      allQuestions.some((question) => message.content.includes(question.question)),
   ).length;
   if (asked === 0) return null;
   const userMessages = messages.filter((message) => message.role === "user");
@@ -167,5 +222,13 @@ export function deriveIntake(
   if (!business) return null;
   const answers = userMessages.slice(1).map((message) => message.content);
   if (answers.length >= BUILD_QUESTIONS.length) return null;
-  return { business, answers };
+  const askedDashboard = messages.some(
+    (message) =>
+      message.role === "assistant" &&
+      BUILD_DASHBOARD_QUESTIONS.some((question) => message.content.includes(question.question)),
+  );
+  const kind: BuildKind = askedDashboard || detectBuildKind(`${business} ${answers.join(" ")}`) === "dashboard"
+    ? "dashboard"
+    : "page";
+  return { business, answers, kind };
 }

@@ -7,11 +7,16 @@ import {
   Callout, ComparisonTable, ContactCard, FitBrief, ProcessSteps,
   ServiceCard, ServiceGrid, SkillGroup, StatRow,
 } from "./ContentComponents";
+import {
+  ActivityList, BarChart, DataTable, DonutChart, KpiGrid, LeadForm, LineChart,
+} from "./DataComponents";
 
 const Block = z.union([
   RepoGrid.ref, RepoCard.ref, RepoDetail.ref, LanguageBar.ref,
   SkillGroup.ref, ServiceGrid.ref, ServiceCard.ref, ProcessSteps.ref,
   FitBrief.ref, StatRow.ref, Callout.ref, ContactCard.ref, ComparisonTable.ref,
+  KpiGrid.ref, BarChart.ref, LineChart.ref, DonutChart.ref, DataTable.ref,
+  ActivityList.ref, LeadForm.ref,
 ]);
 
 export const ExploreView = defineComponent({
@@ -33,5 +38,6 @@ export const exploreLibrary = createLibrary({
     ExploreView, RepoGrid, RepoCard, RepoDetail, LanguageBar,
     SkillGroup, ServiceGrid, ServiceCard, ProcessSteps,
     FitBrief, StatRow, Callout, ContactCard, ComparisonTable,
+    KpiGrid, BarChart, LineChart, DonutChart, DataTable, ActivityList, LeadForm,
   ],
 });

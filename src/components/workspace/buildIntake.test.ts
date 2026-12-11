@@ -1,7 +1,8 @@
 // src/components/workspace/buildIntake.test.ts
 import { expect, test } from "vitest";
 import {
-  BUILD_QUESTIONS, composeBuildBrief, deriveIntake, inferArchetype, intakeQuestionFor, isSkipAnswer,
+  BUILD_DASHBOARD_QUESTIONS, BUILD_QUESTIONS, composeBuildBrief, deriveIntake, detectBuildKind,
+  inferArchetype, intakeQuestionFor, isSkipAnswer,
 } from "./buildIntake";
 
 test("intake asks exactly three questions", () => {
@@ -65,7 +66,64 @@ test("deriveIntake resumes a half-finished intake from the transcript", () => {
     { role: "user" as const, content: "Warm and local" },
     { role: "assistant" as const, content: BUILD_QUESTIONS[1].question },
   ];
-  expect(deriveIntake(messages)).toEqual({ business: "A coffee roastery in Lisbon", answers: ["Warm and local"] });
+  expect(deriveIntake(messages)).toEqual({ business: "A coffee roastery in Lisbon", answers: ["Warm and local"], kind: "page" });
   expect(deriveIntake([])).toBeNull();
   expect(deriveIntake([{ role: "user", content: "show sqac" }])).toBeNull();
+});
+
+test("dashboard intent is detected from the business description", () => {
+  expect(detectBuildKind("A metrics dashboard for my SaaS")).toBe("dashboard");
+  expect(detectBuildKind("An analytics dashboard for a bakery")).toBe("dashboard");
+  expect(detectBuildKind("A KPI dashboard for sales")).toBe("dashboard");
+  expect(detectBuildKind("A coffee roastery in Lisbon")).toBe("page");
+  expect(detectBuildKind("A law firm for startups")).toBe("page");
+});
+
+test("dashboard intake asks dashboard questions, not page questions", () => {
+  expect(BUILD_DASHBOARD_QUESTIONS).toHaveLength(3);
+  expect(BUILD_DASHBOARD_QUESTIONS[0].question).toContain("dashboard");
+  expect(BUILD_DASHBOARD_QUESTIONS[1].question).toContain("decision");
+  expect(intakeQuestionFor({ business: "x", answers: [], kind: "dashboard" })?.question).toContain("dashboard");
+  expect(intakeQuestionFor({ business: "x", answers: ["Bold and technical"], kind: "dashboard" })?.id).toBe("goal");
+});
+
+test("dashboard brief binds the dashboard recipe and sample-data rule", () => {
+  const brief = composeBuildBrief(
+    "A metrics dashboard for my bakery",
+    ["Bold and technical", "Revenue and sales", "Sales trend"],
+    "dashboard",
+  );
+  expect(brief).toContain("KIND (binding): dashboard");
+  expect(brief).toContain("NOT a marketing web page");
+  expect(brief).toContain('theme "studio"');
+  expect(brief).toContain("KpiGrid");
+  expect(brief).toContain("BarChart");
+  expect(brief).toContain("DataTable");
+  expect(brief).toContain("sample=true");
+  expect(brief).toContain("Decision at a glance: Revenue and sales");
+});
+
+test("dashboard brief is used even when kind is not passed explicitly", () => {
+  const brief = composeBuildBrief("An analytics dashboard for a SaaS", ["", "", ""]);
+  expect(brief).toContain("KIND (binding): dashboard");
+});
+
+test("page brief adds a binding LeadForm line when a form was asked for", () => {
+  const brief = composeBuildBrief("A booking form for my salon", ["Warm and local", "Book an appointment", "Your services"]);
+  expect(brief).toContain("FORM (binding)");
+  expect(brief).toContain("LeadForm");
+});
+
+test("deriveIntake resumes a dashboard intake as dashboard kind", () => {
+  const messages = [
+    { role: "user" as const, content: "A metrics dashboard for my SaaS" },
+    { role: "assistant" as const, content: BUILD_DASHBOARD_QUESTIONS[0].question },
+    { role: "user" as const, content: "Bold and technical" },
+    { role: "assistant" as const, content: BUILD_DASHBOARD_QUESTIONS[1].question },
+  ];
+  expect(deriveIntake(messages)).toEqual({
+    business: "A metrics dashboard for my SaaS",
+    answers: ["Bold and technical"],
+    kind: "dashboard",
+  });
 });

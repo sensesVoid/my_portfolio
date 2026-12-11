@@ -14,6 +14,22 @@ test("build prompt names the root and the no-fake-pricing rule", () => {
   expect(BUILD_PROMPT).toContain("Contact for pricing");
 });
 
+test("both prompts route charts, tables, forms, and dashboards to data components", () => {
+  for (const prompt of [EXPLORE_PROMPT, BUILD_PROMPT]) {
+    expect(prompt).toContain("BarChart");
+    expect(prompt).toContain("LineChart");
+    expect(prompt).toContain("DonutChart");
+    expect(prompt).toContain("DataTable");
+    expect(prompt).toContain("KpiGrid");
+    expect(prompt).toContain("LeadForm");
+    expect(prompt).toContain("Sample data");
+  }
+  expect(BUILD_PROMPT).toContain("KIND: dashboard");
+  expect(BUILD_PROMPT).toContain("NOT a marketing web page");
+  expect(EXPLORE_PROMPT).toContain("Chart-ready portfolio data");
+  expect(EXPLORE_PROMPT).toContain("public repos with READMEs");
+});
+
 test("build prompt binds archetypes instead of one fixed template", () => {
   expect(BUILD_PROMPT).toContain("BUILD BRIEF");
   expect(BUILD_PROMPT).toContain("ARCHETYPE");

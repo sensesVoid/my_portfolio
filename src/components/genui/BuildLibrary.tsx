@@ -8,17 +8,22 @@ import {
   MediaPanel, MetricsRow, PricingTable, ProcessSection, SiteFooter, SiteNav,
   SplitHero, StatementBand, StoryPanel,
 } from "./BuildComponents";
+import {
+  ActivityList, BarChart, DataTable, DonutChart, KpiGrid, LeadForm, LineChart,
+} from "./DataComponents";
 
 const Section = z.union([
   SiteNav.ref, SplitHero.ref, CenterHero.ref, BentoGrid.ref, IndexList.ref,
   MediaPanel.ref, GalleryStrip.ref, StoryPanel.ref, StatementBand.ref,
   MetricsRow.ref, ProcessSection.ref, PricingTable.ref, FAQ.ref, CTASection.ref,
   SiteFooter.ref, BriefForm.ref,
+  KpiGrid.ref, BarChart.ref, LineChart.ref, DonutChart.ref, DataTable.ref,
+  ActivityList.ref, LeadForm.ref,
 ]);
 
 export const GeneratedPage = defineComponent({
   name: "GeneratedPage",
-  description: "Root of a generated mini-page. theme is one of studio (dark technical), paper (warm local), porcelain (calm premium), pop (playful bright), sage (natural fresh) — follow the BUILD BRIEF archetype exactly. businessName and summary seed the brief. Section order follows the archetype recipe in the brief; never use one fixed order for every page.",
+  description: "Root of a generated page or app surface. theme is one of studio (dark technical), paper (warm local), porcelain (calm premium), pop (playful bright), sage (natural fresh) — follow the BUILD BRIEF archetype exactly. businessName and summary seed the brief. For marketing pages use the archetype recipe (hero, media, lists); for dashboards/data apps use SiteNav, KpiGrid, BarChart/LineChart/DonutChart, DataTable, ActivityList, and LeadForm with no hero. Never use one fixed order for every page.",
   props: z.object({
     theme: z.enum(["studio", "paper", "porcelain", "pop", "sage"]),
     businessName: z.string(),
@@ -42,5 +47,6 @@ export const buildLibrary = createLibrary({
     GeneratedPage, SiteNav, SplitHero, CenterHero, BentoGrid, IndexList,
     MediaPanel, GalleryStrip, StoryPanel, StatementBand,
     MetricsRow, ProcessSection, PricingTable, FAQ, CTASection, SiteFooter, BriefForm,
+    KpiGrid, BarChart, LineChart, DonutChart, DataTable, ActivityList, LeadForm,
   ],
 });
