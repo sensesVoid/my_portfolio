@@ -185,19 +185,21 @@ export function composeBuildBrief(business: string, answers: string[], kind?: Bu
   }
   const goalText = goal.trim() || "Send an enquiry";
   const proofText = proof.trim() || "Your services";
+  const wantsForm = /\b(forms?|sign ?up|reservation)\b/i.test(`${business} ${answers.join(" ")}`);
+  const recipe = wantsForm ? archetype.recipe.replace(" BriefForm", " LeadForm, BriefForm") : archetype.recipe;
   const lines = [
     "BUILD BRIEF — generate the page now. No questions, no prose, raw OpenUI Lang only.",
     `Business: ${business.trim()}`,
     `Style: ${style.trim() || archetype.label}`,
     `Primary goal: ${goalText} — every CTA label must serve this goal.`,
     `First screen must prove: ${proofText}.`,
-    `ARCHETYPE (binding): ${archetype.id} — theme "${archetype.theme}", hero ${archetype.hero}. Use exactly this theme and hero component, and this section recipe: ${archetype.recipe}.`,
+    ...(wantsForm
+      ? ["FORM (binding): the visitor asked for a form — the recipe below includes LeadForm. Always include it with fields matching the goal (for example name, email, and a request/message field), placed before BriefForm. A page without the LeadForm block is wrong."]
+      : []),
+    `ARCHETYPE (binding): ${archetype.id} — theme "${archetype.theme}", hero ${archetype.hero}. Use exactly this theme and hero component, and this section recipe: ${recipe}.`,
     `Media: ${archetype.media}. Seed from a slug of the business name; caption is a short factual label.`,
     "Do not fall back to a default template. A different archetype must produce a visibly different page.",
   ];
-  if (/\b(forms?|booking|sign ?up|contact form|enquiry form)\b/i.test(`${business} ${answers.join(" ")}`)) {
-    lines.push("FORM (binding): the visitor asked for a form — include a LeadForm with fields matching the goal (for example name, email, and a request/message field), placed before BriefForm.");
-  }
   return lines.join("\n");
 }
 

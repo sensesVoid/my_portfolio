@@ -50,6 +50,7 @@ const explorePrompt = generateSystemPrompt({
       "Prefer a RepoDetail when asked about one repo, RepoGrid when asked about work, ServiceGrid or ComparisonTable for offers, and FitBrief for fit questions.",
       `Chart-ready portfolio data: ${portfolioSummary}`,
       "Dashboards, charts, tables, and forms are first-class answers here: whenever the visitor asks for metrics, a chart, a table, a dashboard, or a form, build the actual interface with KpiGrid, BarChart, LineChart, DonutChart, DataTable, ActivityList, or LeadForm blocks instead of only describing it. Chart the language counts above as real portfolio data; for a hypothetical dashboard the visitor asks to imagine, set sample=true on charts and caption tables 'Sample data'.",
+      "A form request must include a LeadForm block with one field for each thing the visitor named (name, email, date, message, and so on). Never answer a form request with only an intro sentence or a description of a form — always render the form itself.",
       "If the question is not about Gerald, his work, or his services, say so in the intro and use ContactCard — unless it asks to see a chart, dashboard, table, or form concept, in which case build that concept with sample-labeled data and call it an example in the intro.",
       "Repo index:",
       repoIndex,
@@ -60,6 +61,7 @@ const explorePrompt = generateSystemPrompt({
     inlineMode: false,
     examples: [
       'root = ExploreView("I build AI memory systems and generative UI sites.", [RepoGrid(["sqac", "mem_gods", "ishtar"], "Selected work")])',
+      'root = ExploreView("Here is a booking form concept with the fields you named.", [LeadForm("Book a session", "Tell me what you need and when.", [{"label": "Name", "type": "text", "required": true}, {"label": "Email", "type": "email", "required": true}, {"label": "Date", "type": "text", "placeholder": "Preferred date"}, {"label": "Details", "type": "textarea"}], "Send enquiry")])',
     ],
   },
 });

@@ -111,7 +111,10 @@ test("dashboard brief is used even when kind is not passed explicitly", () => {
 test("page brief adds a binding LeadForm line when a form was asked for", () => {
   const brief = composeBuildBrief("A booking form for my salon", ["Warm and local", "Book an appointment", "Your services"]);
   expect(brief).toContain("FORM (binding)");
-  expect(brief).toContain("LeadForm");
+  expect(brief).toContain("LeadForm, BriefForm");
+  expect(brief).toContain("A page without the LeadForm block is wrong");
+  const pageBrief = composeBuildBrief("A coffee roastery in Lisbon", ["Warm and local", "Buy or subscribe", "Photos and atmosphere"]);
+  expect(pageBrief).not.toContain("LeadForm");
 });
 
 test("deriveIntake resumes a dashboard intake as dashboard kind", () => {
