@@ -154,7 +154,9 @@ export default {
       }
 
       const system = body.mode === "build" ? BUILD_PROMPT : EXPLORE_PROMPT;
-      const history = body.messages.slice(-6).map((message) => ({
+      // Build carries the 3-question intake transcript (business + Q&A pairs)
+      // plus the composed brief, so it needs a longer window than Explore.
+      const history = body.messages.slice(body.mode === "build" ? -10 : -6).map((message) => ({
         role: message.role === "assistant" ? "assistant" : "user",
         content: String(message.content).slice(0, 4000),
       }));
@@ -186,6 +188,9 @@ export default {
           // the accumulated text contains `root =`; a root-less reply (bare
           // assignments or prose) is discarded and reports false so the caller
           // can re-roll on another model instead of streaming a dead page.
+          // Build pages get more temperature so archetype recipes actually
+          // diverge; repairs and Explore stay cool for correctness.
+          const temperature = body.repair ? 0.25 : body.mode === "build" ? 0.45 : 0.25;
           const runModel = async (model: string, viaOpenRouter: boolean, gate: boolean): Promise<boolean> => {
             let source: unknown;
             if (viaOpenRouter) {
@@ -205,14 +210,14 @@ export default {
                   messages,
                   stream: true,
                   max_tokens: 6000,
-                  temperature: 0.25,
+                  temperature,
                   reasoning: { enabled: false },
                 }),
               });
               if (!res.ok) throw new Error(`openrouter_${res.status}`);
               source = res.body!;
             } else {
-              source = await env.AI.run(model, { messages, stream: true, max_tokens: 4096, temperature: 0.25 });
+              source = await env.AI.run(model, { messages, stream: true, max_tokens: 4096, temperature });
             }
             let text = "";
             let released = !gate;

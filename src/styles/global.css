@@ -43,19 +43,56 @@
 }
 
 [data-theme="studio"] {
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
   --page-bg: #171410;
   --page-text: #f0ead9;
   --page-muted: #aba08a;
   --page-border: #3c3429;
   --page-accent: #ff6b4a;
+  --page-radius: 2px;
 }
 
 [data-theme="paper"] {
+  --font-display: 'Instrument Serif', Georgia, serif;
   --page-bg: #efe6d0;
   --page-text: #1c1912;
   --page-muted: #6b614c;
   --page-border: #d6c8aa;
   --page-accent: #d9482b;
+  --page-radius: 10px;
+}
+
+/* Calm premium: near-white porcelain, brass accent, serif display. */
+[data-theme="porcelain"] {
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --page-bg: #f7f5f0;
+  --page-text: #211d17;
+  --page-muted: #7a7263;
+  --page-border: #e2dbcb;
+  --page-accent: #8c6f3f;
+  --page-radius: 999px;
+}
+
+/* Playful bright: warm cream, vivid vermilion, pill buttons. */
+[data-theme="pop"] {
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --page-bg: #fff3da;
+  --page-text: #241503;
+  --page-muted: #7c6a4a;
+  --page-border: #f0d9a8;
+  --page-accent: #e63b2e;
+  --page-radius: 999px;
+}
+
+/* Natural fresh: soft sage paper, deep green accent, serif display. */
+[data-theme="sage"] {
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --page-bg: #edf1e3;
+  --page-text: #24301e;
+  --page-muted: #66755c;
+  --page-border: #d5ddc4;
+  --page-accent: #4a7a3c;
+  --page-radius: 14px;
 }
 
 @layer base {

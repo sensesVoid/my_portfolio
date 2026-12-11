@@ -10,6 +10,7 @@ import { Sidebar } from "./Sidebar";
 import { Stage } from "./Stage";
 import { ThemeToggle, applyTheme, type ThemeName } from "./ThemeToggle";
 import { useChat } from "./useChat";
+import { intakeQuestionFor } from "./buildIntake";
 import { loadStoredView } from "./session";
 import type { ChatMode, SectionId } from "./sections";
 
@@ -172,6 +173,7 @@ export function Workspace({
           onSend={send}
           onStop={chat.stop}
           hasView={Boolean(chat.view)}
+          intakeQuestion={mode === "build" ? intakeQuestionFor(chat.intake) : null}
         />
         </main>
       </div>

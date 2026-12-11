@@ -130,9 +130,35 @@ test("build retries once when the model answers with prose instead of a page", a
   render(<Workspace section="playground" repos={[]} apiUrl="https://worker.test" />);
   await user.type(screen.getByPlaceholderText(/describe your business/i), "A boutique cybersecurity firm");
   await user.click(screen.getByRole("button", { name: "Send" }));
+  // Intake first: no generation until the questions are answered or skipped.
+  expect(fetchMock).not.toHaveBeenCalled();
+  expect(screen.getByTestId("intake-questions")).toHaveTextContent(/question 1 of 3/i);
+  await user.click(screen.getByRole("button", { name: /skip questions/i }));
   await waitFor(() => expect(screen.getByTestId("renderer")).toHaveTextContent("GeneratedPage"));
   expect(fetchMock).toHaveBeenCalledTimes(2);
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+});
+
+test("build intake chips answer all three questions before generating", async () => {
+  const fetchMock = vi.fn(async () => new Response(
+    sse([{ type: "token", text: 'root = GeneratedPage("paper", "Lisbon Roastery", "Coffee", [])' }, { type: "done" }]),
+    { status: 200, headers: { "Content-Type": "text/event-stream" } },
+  ));
+  vi.stubGlobal("fetch", fetchMock);
+  const user = userEvent.setup();
+  render(<Workspace section="playground" repos={[]} apiUrl="https://worker.test" />);
+  await user.type(screen.getByPlaceholderText(/describe your business/i), "A coffee roastery in Lisbon");
+  await user.click(screen.getByRole("button", { name: "Send" }));
+  await user.click(screen.getByRole("button", { name: "Warm and local" }));
+  expect(screen.getByTestId("intake-questions")).toHaveTextContent(/question 2 of 3/i);
+  await user.click(screen.getByRole("button", { name: "Buy or subscribe" }));
+  expect(screen.getByTestId("intake-questions")).toHaveTextContent(/question 3 of 3/i);
+  expect(fetchMock).not.toHaveBeenCalled();
+  await user.click(screen.getByRole("button", { name: "Photos and atmosphere" }));
+  await waitFor(() => expect(screen.getByTestId("renderer")).toHaveTextContent("GeneratedPage"));
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  const body = JSON.parse((fetchMock.mock.calls[0][1] as { body: string }).body);
+  expect(body.messages.at(-1).content).toContain('theme "paper"');
 });
 
 test("GeneratedCanvas still works after stage update", async () => {

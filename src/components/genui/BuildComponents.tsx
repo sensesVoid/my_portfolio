@@ -16,7 +16,7 @@ function BriefButton({ businessName, summary, label, className = "" }: {
 }) {
   return (
     <button type="button" onClick={() => openBrief({ businessName, summary })}
-      className={`inline-flex items-center gap-2 bg-[var(--page-accent)] px-5 py-2.5 text-sm font-medium text-[var(--page-bg)] transition-opacity hover:opacity-90 ${className}`}>
+      className={`inline-flex items-center gap-2 rounded-[var(--page-radius,2px)] bg-[var(--page-accent)] px-5 py-2.5 text-sm font-medium text-[var(--page-bg)] transition-opacity hover:opacity-90 ${className}`}>
       {label} <span aria-hidden="true">→</span>
     </button>
   );
@@ -174,6 +174,23 @@ export function SplitHeroView({ businessName, headline, subhead, ctaLabel, point
   );
 }
 
+export function CenterHeroView({ businessName, headline, subhead, ctaLabel, eyebrow }: {
+  businessName: string; headline: string; subhead: string; ctaLabel: string; eyebrow?: string;
+}) {
+  return (
+    <header className="mx-auto max-w-3xl py-14 text-center lg:py-20">
+      <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--page-accent)]">
+        {eyebrow ?? businessName}
+      </p>
+      <h1 className="mt-5 text-5xl leading-[1.02] tracking-[-0.03em] text-[var(--page-text)] lg:text-7xl">{headline}</h1>
+      <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-[var(--page-muted)]">{subhead}</p>
+      <div className="mt-7 flex justify-center">
+        <BriefButton businessName={businessName} summary={subhead} label={ctaLabel} />
+      </div>
+    </header>
+  );
+}
+
 export function BentoGridView({ features }: { features: { title: string; body: string }[] }) {
   return (
     <section className="grid gap-3 py-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -216,17 +233,33 @@ const MEDIA_POOLS = {
 
 export type MediaSubject = keyof typeof MEDIA_POOLS;
 
-export function MediaPanelView({ seed, subject, caption }: { seed: string; subject?: MediaSubject; caption?: string }) {
+function poolOffset(seed: string, subject?: MediaSubject): { pool: readonly number[]; hash: number } {
   const slug =
     encodeURIComponent(
       seed.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/^-+|-+$/g, "").slice(0, 40),
     ) || "panel";
   const pool = MEDIA_POOLS[subject ?? "workspace"] ?? MEDIA_POOLS.workspace;
   const hash = [...slug].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  return { pool, hash };
+}
+
+const MEDIA_RATIOS = {
+  standard: "aspect-[4/3]",
+  wide: "aspect-[16/9]",
+  tall: "aspect-[3/4]",
+  square: "aspect-square",
+} as const;
+
+export type MediaRatio = keyof typeof MEDIA_RATIOS;
+
+export function MediaPanelView({ seed, subject, caption, ratio }: {
+  seed: string; subject?: MediaSubject; caption?: string; ratio?: MediaRatio;
+}) {
+  const { pool, hash } = poolOffset(seed, subject);
   const photoId = pool[hash % pool.length];
   return (
     <figure className="py-2">
-      <div className="relative aspect-[4/3] overflow-hidden border border-[var(--page-border)] bg-[var(--page-border)]">
+      <div className={`relative overflow-hidden border border-[var(--page-border)] bg-[var(--page-border)] ${MEDIA_RATIOS[ratio ?? "standard"]}`}>
         <img
           src={`https://picsum.photos/id/${photoId}/960/720`}
           alt={caption ?? ""}
@@ -241,6 +274,57 @@ export function MediaPanelView({ seed, subject, caption }: { seed: string; subje
         </figcaption>
       ) : null}
     </figure>
+  );
+}
+
+export function GalleryStripView({ seed, subject, caption }: { seed: string; subject?: MediaSubject; caption?: string }) {
+  const { pool, hash } = poolOffset(seed, subject);
+  const photos = [0, 1, 2].map((step) => pool[(hash + step) % pool.length]);
+  return (
+    <figure className="py-2">
+      <div className="grid grid-cols-3 gap-3">
+        {photos.map((photoId, index) => (
+          <div
+            key={`${photoId}-${index}`}
+            className={`relative overflow-hidden border border-[var(--page-border)] bg-[var(--page-border)] ${index === 1 ? "aspect-[3/4] translate-y-4" : "aspect-[3/4]"}`}
+          >
+            <img
+              src={`https://picsum.photos/id/${photoId}/480/640`}
+              alt={caption ?? ""}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover contrast-[1.06] grayscale-[0.85] sepia-[0.32]"
+            />
+          </div>
+        ))}
+      </div>
+      {caption ? (
+        <figcaption className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--page-muted)]">
+          {caption}
+        </figcaption>
+      ) : null}
+    </figure>
+  );
+}
+
+export function StoryPanelView({ title, body, points }: { title: string; body: string; points?: string[] }) {
+  return (
+    <section className="grid gap-6 border-t border-[var(--page-border)] py-12 lg:grid-cols-[1fr_1.4fr] lg:gap-12">
+      <h2 className="font-serif text-3xl italic leading-tight tracking-[-0.01em] text-[var(--page-text)] lg:text-4xl">{title}</h2>
+      <div>
+        <p className="max-w-xl text-[15px] leading-relaxed text-[var(--page-muted)]">{body}</p>
+        {(points ?? []).length > 0 ? (
+          <ul className="mt-6">
+            {(points ?? []).map((point) => (
+              <li key={point} className="flex gap-3 border-t border-[var(--page-border)] py-3 text-sm text-[var(--page-text)]">
+                <span aria-hidden="true" className="text-[var(--page-accent)]">—</span>
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+    </section>
   );
 }
 
@@ -281,6 +365,41 @@ export const SplitHero = defineComponent({
   component: ({ props }) => <SplitHeroView {...props} />,
 });
 
+export const CenterHero = defineComponent({
+  name: "CenterHero",
+  description: "Centred hero: eyebrow, large headline, subhead, and one centred CTA. Use for warm, premium, and natural archetypes instead of SplitHero.",
+  props: z.object({
+    businessName: z.string(),
+    headline: z.string(),
+    subhead: z.string(),
+    ctaLabel: z.string(),
+    eyebrow: z.string().optional(),
+  }),
+  component: ({ props }) => <CenterHeroView {...props} />,
+});
+
+export const GalleryStrip = defineComponent({
+  name: "GalleryStrip",
+  description: "A staggered strip of three treated photographs from the declared subject pool. Use for warm, playful, and natural archetypes. Seed is a short slug from the business name; subject: food (bakery/cafe/restaurant), city (urban/retail/events), nature (outdoor/wellness), workspace (tech/services), architecture (property/design).",
+  props: z.object({
+    seed: z.string(),
+    subject: z.enum(["workspace", "food", "architecture", "city", "nature"]).optional(),
+    caption: z.string().optional(),
+  }),
+  component: ({ props }) => <GalleryStripView {...props} />,
+});
+
+export const StoryPanel = defineComponent({
+  name: "StoryPanel",
+  description: "Editorial two-column story block: a large serif title beside a paragraph and short proved points. Use for premium and natural archetypes, or any about/why-us moment.",
+  props: z.object({
+    title: z.string(),
+    body: z.string(),
+    points: z.array(z.string()).optional(),
+  }),
+  component: ({ props }) => <StoryPanelView {...props} />,
+});
+
 export const BentoGrid = defineComponent({
   name: "BentoGrid",
   description: "Four or five features in an asymmetric bento layout; the first cell is inverted and spans two columns.",
@@ -297,11 +416,12 @@ export const StatementBand = defineComponent({
 
 export const MediaPanel = defineComponent({
   name: "MediaPanel",
-  description: "A treated photograph panel (sepia/grayscale). Include once per page. Seed is a short slug from the business name; subject fits the business: workspace (tech/services), food (bakery/cafe/restaurant), architecture (property/design), city (urban/retail), nature (outdoor/wellness). Caption is a short factual label.",
+  description: "A treated photograph panel (sepia/grayscale). Use once per page unless a GalleryStrip recipe replaces it. Seed is a short slug from the business name; subject fits the business: workspace (tech/services), food (bakery/cafe/restaurant), architecture (property/design), city (urban/retail), nature (outdoor/wellness). Caption is a short factual label. Ratio: standard 4/3, wide 16/9, tall 3/4, square.",
   props: z.object({
     seed: z.string(),
     subject: z.enum(["workspace", "food", "architecture", "city", "nature"]).optional(),
     caption: z.string().optional(),
+    ratio: z.enum(["standard", "wide", "tall", "square"]).optional(),
   }),
   component: ({ props }) => <MediaPanelView {...props} />,
 });

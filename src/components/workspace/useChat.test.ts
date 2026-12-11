@@ -27,6 +27,51 @@ test("send streams openui lang into view", async () => {
   expect(result.current.messages[0].content).toBe("show me sqac");
 });
 
+test("build asks three intake questions before any fetch, then sends a brief", async () => {
+  const fetchMock = vi.fn(async () => streamResponse([
+    { type: "token", text: 'root = GeneratedPage("paper", "Lisbon Roastery", "Coffee", [])' },
+    { type: "done" },
+  ]));
+  vi.stubGlobal("fetch", fetchMock);
+  const { result } = renderHook(() => useChat({ mode: "build", apiUrl: "https://worker.test" }));
+  await act(async () => { await result.current.send("A coffee roastery in Lisbon"); });
+  expect(fetchMock).not.toHaveBeenCalled();
+  expect(result.current.messages.at(-1)?.content).toContain("What should the page feel like?");
+  await act(async () => { await result.current.send("Warm and local"); });
+  expect(fetchMock).not.toHaveBeenCalled();
+  expect(result.current.messages.at(-1)?.content).toBe("What should a visitor do first?");
+  await act(async () => { await result.current.send("Buy or subscribe"); });
+  expect(fetchMock).not.toHaveBeenCalled();
+  expect(result.current.messages.at(-1)?.content).toBe("What must the first screen prove?");
+  await act(async () => { await result.current.send("Photos and atmosphere"); });
+  await waitFor(() => expect(result.current.status).toBe("idle"));
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(result.current.view).toContain("GeneratedPage");
+  const body = JSON.parse((fetchMock.mock.calls[0][1] as { body: string }).body);
+  const brief = body.messages.at(-1).content as string;
+  expect(brief).toContain("BUILD BRIEF");
+  expect(brief).toContain("Business: A coffee roastery in Lisbon");
+  expect(brief).toContain('theme "paper"');
+  expect(brief).toContain("CenterHero");
+  expect(brief).toContain("Primary goal: Buy or subscribe");
+});
+
+test("skip at the first question generates immediately with an inferred archetype", async () => {
+  const fetchMock = vi.fn(async () => streamResponse([
+    { type: "token", text: 'root = GeneratedPage("studio", "Clinic Shield", "Security", [])' },
+    { type: "done" },
+  ]));
+  vi.stubGlobal("fetch", fetchMock);
+  const { result } = renderHook(() => useChat({ mode: "build", apiUrl: "https://worker.test" }));
+  await act(async () => { await result.current.send("A boutique cybersecurity firm for small healthcare clinics"); });
+  await act(async () => { await result.current.send("skip"); });
+  await waitFor(() => expect(result.current.status).toBe("idle"));
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  const body = JSON.parse((fetchMock.mock.calls[0][1] as { body: string }).body);
+  expect(body.messages.at(-1).content).toContain('theme "studio"');
+  expect(result.current.intake).toBeNull();
+});
+
 test("text-only build replies surface as an error", async () => {
   vi.stubGlobal("fetch", vi.fn(async () => streamResponse([
     { type: "token", text: "What is the business name?" },
@@ -34,6 +79,7 @@ test("text-only build replies surface as an error", async () => {
   ])));
   const { result } = renderHook(() => useChat({ mode: "build", apiUrl: "https://worker.test" }));
   await act(async () => { await result.current.send("I need a site"); });
+  await act(async () => { await result.current.send("skip"); });
   await waitFor(() => expect(result.current.status).toBe("error"));
   expect(result.current.view).toBeNull();
   expect(result.current.error).toMatch(/text instead of a page/i);
@@ -67,6 +113,7 @@ test("429 becomes a friendly error", async () => {
   )));
   const { result } = renderHook(() => useChat({ mode: "build", apiUrl: "https://worker.test" }));
   await act(async () => { await result.current.send("a coffee shop"); });
+  await act(async () => { await result.current.send("skip"); });
   expect(result.current.status).toBe("error");
   expect(result.current.error).toContain("Demo limit reached.");
   expect(result.current.view).toBeNull();

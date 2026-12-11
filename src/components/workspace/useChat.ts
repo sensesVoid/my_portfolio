@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { loadMessages, loadStoredView, saveMessages, saveStoredView, type ChatMessage } from "./session";
 import type { ChatMode } from "./sections";
 import { createSseParser, type SseEvent } from "./sse";
+import {
+  BUILD_QUESTIONS, composeBuildBrief, deriveIntake, isSkipAnswer, type BuildIntake,
+} from "./buildIntake";
 
 export type { ChatMessage };
 
@@ -30,15 +33,21 @@ export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "streaming" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [intake, setIntake] = useState<BuildIntake | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const lastBriefRef = useRef<{ brief: string; messages: ChatMessage[] } | null>(null);
 
   useEffect(() => {
-    setMessages(loadMessages(storageKey));
+    const loaded = loadMessages(storageKey);
+    setMessages(loaded);
     const stored = loadStoredView(VIEW_KEY);
     if (stored) setView(stored.view);
+    // Resume a half-finished Build intake after a reload; a stored view means
+    // the previous intake already produced a page, so there is nothing to ask.
+    setIntake(mode === "build" && !stored ? deriveIntake(loaded) : null);
     setHydrated(true);
     setLoadedKey(storageKey);
-  }, [storageKey]);
+  }, [storageKey, mode]);
 
   const commitView = (text: string) => {
     setView(text);
@@ -136,11 +145,12 @@ export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
     return messages.map((message) => ({ role: message.role, content: message.view ?? message.content }));
   }
 
-  async function send(text: string, options?: { repair?: { invalid: string; error: string } }) {
-    const next = [...messages, { role: "user" as const, content: text }];
-    setMessages(next);
+  async function generate(next: ChatMessage[], options?: { repair?: { invalid: string; error: string }; brief?: string }) {
     try {
-      const body = { mode, messages: toWire(next), repair: options?.repair };
+      const wire = options?.brief
+        ? [...toWire(next), { role: "user" as const, content: options.brief }]
+        : toWire(next);
+      const body = { mode, messages: wire, repair: options?.repair };
       let result = await request(body);
       // Build must return a page, and code-like Explore replies (assignments
       // with no root) render as nothing. Re-roll once silently in both cases;
@@ -152,6 +162,7 @@ export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
       const { output, sawRoot, failed } = result;
       if (failed) return;
       if (sawRoot) {
+        lastBriefRef.current = null;
         setMessages([...next, { role: "assistant", content: "Generated a view.", view: output }]);
         commitView(output);
       } else if (mode === "build") {
@@ -170,6 +181,63 @@ export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
     }
   }
 
+  // Build mode runs a 3-question intake before any generation request: the
+  // first message describes the business, the next three answers (style,
+  // goal, first-screen proof) are composed into one brief. Tapping "skip" at
+  // any point fills the rest from the business description. Once a view
+  // exists, sends bypass intake so Regenerate and tweaks work as before.
+  async function send(text: string, options?: { repair?: { invalid: string; error: string } }) {
+    if (options?.repair || mode !== "build" || view) {
+      const next = [...messages, { role: "user" as const, content: text }];
+      setMessages(next);
+      return generate(next, options);
+    }
+    if (!intake) {
+      if (lastBriefRef.current && /^(regenerate|try again|retry)\b/i.test(text.trim())) {
+        const retry = lastBriefRef.current;
+        const next = [...retry.messages, { role: "user" as const, content: text }];
+        setMessages(next);
+        return generate(next, { brief: retry.brief });
+      }
+      setIntake({ business: text, answers: [] });
+      setMessages([
+        ...messages,
+        { role: "user" as const, content: text },
+        {
+          role: "assistant" as const,
+          content: `Three quick questions before I build it, so the page fits your business instead of looking like everyone else's.\n\n${BUILD_QUESTIONS[0].question}`,
+        },
+      ]);
+      return;
+    }
+    if (isSkipAnswer(text)) {
+      const answers = [...intake.answers];
+      while (answers.length < BUILD_QUESTIONS.length) answers.push("");
+      const brief = composeBuildBrief(intake.business, answers);
+      const next = [...messages, { role: "user" as const, content: text }];
+      setIntake(null);
+      setMessages(next);
+      lastBriefRef.current = { brief, messages: next };
+      return generate(next, { brief });
+    }
+    const answers = [...intake.answers, text];
+    if (answers.length < BUILD_QUESTIONS.length) {
+      setIntake({ business: intake.business, answers });
+      setMessages([
+        ...messages,
+        { role: "user" as const, content: text },
+        { role: "assistant" as const, content: BUILD_QUESTIONS[answers.length].question },
+      ]);
+      return;
+    }
+    const brief = composeBuildBrief(intake.business, answers);
+    const next = [...messages, { role: "user" as const, content: text }];
+    setIntake(null);
+    setMessages(next);
+    lastBriefRef.current = { brief, messages: next };
+    return generate(next, { brief });
+  }
+
   async function repair(invalid: string, errorText: string) {
     try {
       const { output, sawRoot } = await request({ mode, messages: toWire(messages), repair: { invalid, error: errorText } });
@@ -186,6 +254,8 @@ export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
 
   function reset() {
     abortRef.current?.abort();
+    setIntake(null);
+    lastBriefRef.current = null;
     setView(null);
     saveStoredView(VIEW_KEY, null);
     setStatus("idle");
@@ -197,5 +267,5 @@ export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
     setStatus((value) => (value === "streaming" ? value : "idle"));
   }
 
-  return { messages, view, status, error, send, repair, stop, reset, clearError };
+  return { messages, view, status, error, send, repair, stop, reset, clearError, intake };
 }

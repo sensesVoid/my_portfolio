@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChatMessage } from "./useChat";
 import type { ChatMode } from "./sections";
+import type { BuildQuestion } from "./buildIntake";
 
 const STARTERS: Record<ChatMode, string[]> = {
   explore: ["What does Gerald build?", "Show me the memory projects", "Which offer fits my startup?"],
@@ -10,7 +11,7 @@ const STARTERS: Record<ChatMode, string[]> = {
 };
 
 export function ChatPanel({
-  mode, onModeChange, messages, status, error, onSend, onStop, open, onClose, hasView,
+  mode, onModeChange, messages, status, error, onSend, onStop, open, onClose, hasView, intakeQuestion = null,
 }: {
   mode: ChatMode;
   onModeChange: (mode: ChatMode) => void;
@@ -22,6 +23,7 @@ export function ChatPanel({
   open: boolean;
   onClose: () => void;
   hasView: boolean;
+  intakeQuestion?: (BuildQuestion & { index: number }) | null;
 }) {
   const [input, setInput] = useState("");
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -125,6 +127,26 @@ export function ChatPanel({
             ))}
           </div>
         ) : null}
+        {intakeQuestion && status !== "streaming" ? (
+          <div className="border border-brand-accent/40 bg-brand-elevated px-3 py-3" data-testid="intake-questions">
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-brand-accent">
+              Question {intakeQuestion.index + 1} of 3 · {intakeQuestion.question}
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-brand-muted">{intakeQuestion.hint}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {intakeQuestion.options.map((option) => (
+                <button key={option} type="button" onClick={() => onSend(option)}
+                  className="border border-brand-border px-2.5 py-1.5 text-xs text-brand-text transition-colors hover:border-brand-accent hover:text-brand-accent">
+                  {option}
+                </button>
+              ))}
+              <button type="button" onClick={() => onSend("Surprise me — you choose")}
+                className="px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-brand-muted hover:text-brand-text">
+                Skip questions
+              </button>
+            </div>
+          </div>
+        ) : null}
         <form onSubmit={(event) => { event.preventDefault(); submit(); }} className="mt-2 flex items-end gap-2">
           <label htmlFor="chat-input" className="sr-only">Message</label>
           <textarea
@@ -139,9 +161,11 @@ export function ChatPanel({
                 submit();
               }
             }}
-            placeholder={mode === "build"
-              ? "Describe your business…"
-              : "Ask about my work, stack, or services…"}
+            placeholder={intakeQuestion
+              ? "Type your own answer…"
+              : mode === "build"
+                ? "Describe your business…"
+                : "Ask about my work, stack, or services…"}
             className="min-h-[44px] flex-1 resize-none border border-brand-border bg-brand-elevated px-3 py-3 text-sm text-brand-text placeholder:text-brand-faint focus:border-brand-accent focus:outline-none"
           />
           {status === "streaming" ? (
@@ -155,7 +179,7 @@ export function ChatPanel({
           )}
         </form>
         <p className="mt-1.5 hidden font-mono text-[9px] uppercase tracking-[0.14em] text-brand-faint sm:block">
-          {mode === "build" ? "Build · describe a business, get a page concept" : "Explore · answers render as interface blocks"}
+          {mode === "build" ? "Build · 3 quick questions, then a page that fits your business" : "Explore · answers render as interface blocks"}
         </p>
       </div>
     </section>

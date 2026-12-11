@@ -13,3 +13,14 @@ test("build prompt names the root and the no-fake-pricing rule", () => {
   expect(BUILD_PROMPT).toContain("GeneratedPage");
   expect(BUILD_PROMPT).toContain("Contact for pricing");
 });
+
+test("build prompt binds archetypes instead of one fixed template", () => {
+  expect(BUILD_PROMPT).toContain("BUILD BRIEF");
+  expect(BUILD_PROMPT).toContain("ARCHETYPE");
+  expect(BUILD_PROMPT).toContain("porcelain");
+  expect(BUILD_PROMPT).toContain("CenterHero");
+  expect(BUILD_PROMPT).toContain("GalleryStrip");
+  expect(BUILD_PROMPT).toContain("StoryPanel");
+  expect(BUILD_PROMPT).not.toContain("Never ask questions and never reply with plain text.\nIf the business name is missing, invent");
+  expect(BUILD_PROMPT).not.toContain("Section order: SiteNav, SplitHero, MediaPanel");
+});

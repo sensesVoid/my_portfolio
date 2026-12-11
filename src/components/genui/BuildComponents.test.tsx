@@ -2,7 +2,10 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
-import { BentoGridView, IndexListView, MediaPanelView, PricingTableView, BriefFormView, SplitHeroView } from "./BuildComponents";
+import {
+  BentoGridView, CenterHeroView, GalleryStripView, IndexListView, MediaPanelView,
+  PricingTableView, BriefFormView, SplitHeroView, StoryPanelView,
+} from "./BuildComponents";
 import { OPEN_BRIEF_EVENT } from "../workspace/briefEvents";
 import { buildLibrary } from "./BuildLibrary";
 
@@ -71,8 +74,43 @@ test("index list renders numbered services", () => {
   expect(screen.getByText("24/7 watch.")).toBeInTheDocument();
 });
 
+test("center hero renders centred copy and opens the brief", async () => {
+  const handler = vi.fn();
+  window.addEventListener(OPEN_BRIEF_EVENT, handler);
+  render(<CenterHeroView businessName="Lisbon Roastery" headline="Small-batch coffee, roasted weekly" subhead="Beans roasted in Lisbon." ctaLabel="Start a subscription" />);
+  expect(screen.getByRole("heading", { name: "Small-batch coffee, roasted weekly" })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: /start a subscription/i }));
+  expect(handler).toHaveBeenCalledOnce();
+  window.removeEventListener(OPEN_BRIEF_EVENT, handler);
+});
+
+test("gallery strip renders three photos from the declared subject pool", () => {
+  render(<GalleryStripView seed="Sunrise Bakery" subject="food" caption="Fresh daily" />);
+  const imgs = screen.getAllByRole("img", { name: "Fresh daily" });
+  expect(imgs).toHaveLength(3);
+  for (const img of imgs) {
+    expect(img.getAttribute("src")).toMatch(/^https:\/\/picsum\.photos\/id\/(42|292|425|1060|312|488)\/480\/640$/);
+  }
+});
+
+test("story panel renders title, body, and proved points", () => {
+  render(<StoryPanelView title="Why we roast small" body="Every bag ships within days." points={["Roasted Tuesdays", "Biked across Lisbon"]} />);
+  expect(screen.getByRole("heading", { name: "Why we roast small" })).toBeInTheDocument();
+  expect(screen.getByText("Every bag ships within days.")).toBeInTheDocument();
+  expect(screen.getByText("Biked across Lisbon")).toBeInTheDocument();
+});
+
+test("media panel honours the wide ratio", () => {
+  render(<MediaPanelView seed="Lumen" subject="workspace" caption="Ops" ratio="wide" />);
+  const img = screen.getByRole("img", { name: "Ops" });
+  expect(img.parentElement).toHaveClass("aspect-[16/9]");
+});
+
 test("build library has the generated page root", () => {
   expect(buildLibrary.root).toBe("GeneratedPage");
   expect(buildLibrary.components.SplitHero).toBeDefined();
+  expect(buildLibrary.components.CenterHero).toBeDefined();
+  expect(buildLibrary.components.GalleryStrip).toBeDefined();
+  expect(buildLibrary.components.StoryPanel).toBeDefined();
   expect(buildLibrary.components.MediaPanel).toBeDefined();
 });
