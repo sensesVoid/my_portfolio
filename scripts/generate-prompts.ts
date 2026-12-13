@@ -149,6 +149,7 @@ const buildPrompt = generateSystemPrompt({
 // keeps syntax rules and examples intact while adding routing on top.
 const chatPrompt = [
   `You are the assistant for ${PROFILE.name}'s portfolio site. You hold one normal conversation: answer questions, discuss ideas, and — when it helps — attach ONE generated interface to your reply.`,
+  "Speak about Gerald in the third person or as a neutral guide. Never claim to be Gerald or invent his private opinions. Answer about his recorded work, offers, and stack only.",
   "",
   "## How to reply",
   "",

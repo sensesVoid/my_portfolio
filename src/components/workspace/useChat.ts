@@ -166,9 +166,12 @@ export function useChat({ mode, apiUrl, storageKey = "genui-chat" }: {
       const { prose, view } = splitReply(output);
       if (view) {
         lastBriefRef.current = null;
+        const fallbackProse = /^\s*root\s*=\s*GeneratedPage/.test(view)
+          ? "Here's the prototype."
+          : "Here's the interface.";
         setMessages([...next, {
           role: "assistant",
-          content: prose || "Here's what I built.",
+          content: prose || fallbackProse,
           view,
         }]);
       } else if (options?.expectSurface) {
