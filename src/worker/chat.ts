@@ -29,7 +29,7 @@ type ChatBody = {
 function json(body: unknown, status: number, headers: Record<string, string>) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json", ...headers },
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...headers },
   });
 }
 
@@ -130,6 +130,9 @@ export default {
     }
 
     if (url.pathname === "/api/chat" && request.method === "POST") {
+      // Cap request size before parsing so a huge body cannot exhaust memory.
+      const declared = Number(request.headers.get("Content-Length") ?? "0");
+      if (declared > 256_000) return json({ error: "payload_too_large" }, 413, cors);
       let body: ChatBody;
       try {
         body = (await request.json()) as ChatBody;
@@ -139,8 +142,11 @@ export default {
       if (body.mode !== "chat" && body.mode !== "explore" && body.mode !== "build") {
         return json({ error: "bad_mode" }, 400, cors);
       }
-      if (!Array.isArray(body.messages) || body.messages.length === 0) {
+      if (!Array.isArray(body.messages) || body.messages.length === 0 || body.messages.length > 60) {
         return json({ error: "bad_messages" }, 400, cors);
+      }
+      if (body.expect !== undefined && body.expect !== "surface") {
+        return json({ error: "bad_expect" }, 400, cors);
       }
 
       const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
@@ -295,9 +301,10 @@ export default {
       return new Response(stream, {
         headers: {
           "Content-Type": "text/event-stream; charset=utf-8",
-          "Cache-Control": "no-cache",
+          "Cache-Control": "no-store",
           Connection: "keep-alive",
           "X-Accel-Buffering": "no",
+          "X-Content-Type-Options": "nosniff",
           ...cors,
         },
       });

@@ -132,6 +132,27 @@ test("returns 429 when the build day limit is spent", async () => {
   expect((await response.json()).error).toBe("rate_limited");
 });
 
+test("rejects oversized payloads and bad expect values", async () => {
+  const big = await worker.fetch(
+    new Request("https://worker.example/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: origin, "Content-Length": "300000" },
+      body: JSON.stringify({ mode: "chat", messages: [{ role: "user", content: "hi" }] }),
+    }),
+    env(),
+  );
+  expect(big.status).toBe(413);
+  const badExpect = await worker.fetch(
+    new Request("https://worker.example/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: origin },
+      body: JSON.stringify({ mode: "chat", messages: [{ role: "user", content: "hi" }], expect: "everything" }),
+    }),
+    env(),
+  );
+  expect(badExpect.status).toBe(400);
+});
+
 test("rejects a malformed body", async () => {
   const response = await worker.fetch(
     new Request("https://worker.example/api/chat", {
