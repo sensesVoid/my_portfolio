@@ -1,5 +1,5 @@
 export type SectionId = "overview" | "work" | "services" | "playground" | "about" | "contact";
-export type ChatMode = "explore" | "build";
+export type ChatMode = "chat";
 
 export const SECTIONS: { id: SectionId; label: string; href: string }[] = [
   { id: "overview", label: "Overview", href: "/" },

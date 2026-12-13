@@ -70,6 +70,27 @@ export function detectBuildKind(text: string): BuildKind {
 
 export type BuildIntake = { business: string; answers: string[]; kind?: BuildKind };
 
+/**
+ * In unified chat, the intake only runs when the visitor clearly wants a
+ * prototype built — not for questions, edits, or chatter. A bare business
+ * description ("A coffee roastery in Lisbon") also counts once paired with a
+ * build verb or dashboard intent.
+ */
+export function isPrototypeRequest(text: string): boolean {
+  const t = text.trim();
+  // Questions about building are still questions ("What does Gerald build?").
+  const isQuestion = t.endsWith("?") || /^(what|how|why|who|which|when|where|does|do|is|are|can|could|should|would|tell|explain|show me)\b/i.test(t);
+  if (isQuestion) return false;
+  // Explicit "build me a …" imperative.
+  if (/\b(build|create|make|design|generate|prototype|mock ?up|wire ?up|sketch)\b\s+(me\s+)?(a|an|the|my|our)\b/i.test(t)) return true;
+  // Dashboard intent stated as a need ("I need a metrics dashboard").
+  if (detectBuildKind(t) === "dashboard" && /\b(need|want|build|create|make|set up)\b/i.test(t)) return true;
+  if (/\b(landing page|one[- ]pager|marketing site|web ?site|booking form|contact form|signup form|dashboard)\b/i.test(t)) return true;
+  // A bare business description at the start of a conversation.
+  return /^(a|an|my|our)\b/i.test(t) && t.split(/\s+/).length <= 16
+    && /\b(bakery|cafe|coffee|roastery|restaurant|salon|barber|studio|shop|clinic|firm|agency|saas|platform|app|service|business|brand|dashboard)\b/i.test(t);
+}
+
 export function intakeQuestionFor(intake: BuildIntake | null): (BuildQuestion & { index: number }) | null {
   if (!intake) return null;
   const questions = questionsForKind(intake.kind ?? "page");

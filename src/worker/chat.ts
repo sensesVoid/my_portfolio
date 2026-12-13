@@ -1,6 +1,7 @@
 // src/worker/chat.ts
 import { EXPLORE_PROMPT } from "../generated/prompts/explore";
 import { BUILD_PROMPT } from "../generated/prompts/build";
+import { CHAT_PROMPT } from "../generated/prompts/chat";
 import { checkRateLimits, hashIp, type KVLike, type Mode } from "./rateLimit";
 import { corsHeaders, isAllowedOrigin } from "./cors";
 
@@ -20,6 +21,9 @@ type ChatBody = {
   mode: Mode;
   messages: { role: "user" | "assistant"; content: string }[];
   repair?: { invalid: string; error: string };
+  // Unified chat accepts prose-only replies, so the root gate only runs when
+  // the client knows a surface is required (brief-driven builds).
+  expect?: "surface";
 };
 
 function json(body: unknown, status: number, headers: Record<string, string>) {
@@ -132,7 +136,7 @@ export default {
       } catch {
         return json({ error: "bad_json" }, 400, cors);
       }
-      if (body.mode !== "explore" && body.mode !== "build") {
+      if (body.mode !== "chat" && body.mode !== "explore" && body.mode !== "build") {
         return json({ error: "bad_mode" }, 400, cors);
       }
       if (!Array.isArray(body.messages) || body.messages.length === 0) {
@@ -153,10 +157,14 @@ export default {
         );
       }
 
-      const system = body.mode === "build" ? BUILD_PROMPT : EXPLORE_PROMPT;
-      // Build carries the 3-question intake transcript (business + Q&A pairs)
-      // plus the composed brief, so it needs a longer window than Explore.
-      const history = body.messages.slice(body.mode === "build" ? -10 : -6).map((message) => ({
+      const system = body.mode === "build"
+        ? BUILD_PROMPT
+        : body.mode === "chat"
+          ? CHAT_PROMPT
+          : EXPLORE_PROMPT;
+      // Build and chat carry the intake transcript (business + Q&A pairs) plus
+      // the composed brief, so they need a longer window than Explore.
+      const history = body.messages.slice(body.mode === "explore" ? -6 : -10).map((message) => ({
         role: message.role === "assistant" ? "assistant" : "user",
         content: String(message.content).slice(0, 4000),
       }));
@@ -189,8 +197,12 @@ export default {
           // assignments or prose) is discarded and reports false so the caller
           // can re-roll on another model instead of streaming a dead page.
           // Build pages get more temperature so archetype recipes actually
-          // diverge; repairs and Explore stay cool for correctness.
-          const temperature = body.repair ? 0.25 : body.mode === "build" ? 0.45 : 0.25;
+          // diverge; repairs and Explore stay cool for correctness. Unified
+          // chat needs some warmth for conversational prose.
+          const temperature = body.repair ? 0.25 : body.mode === "build" ? 0.45 : body.mode === "chat" ? 0.5 : 0.25;
+          // Unified chat replies may be pure prose, so only gate when a
+          // surface is required; build always expects one.
+          const gatePrimary = body.mode === "build" || body.expect === "surface";
           const runModel = async (model: string, viaOpenRouter: boolean, gate: boolean): Promise<boolean> => {
             let source: unknown;
             if (viaOpenRouter) {
@@ -244,14 +256,14 @@ export default {
             if (env.OPENROUTER_API_KEY) {
               model = env.OPENROUTER_MODEL || OPENROUTER_MODEL_DEFAULT;
               try {
-                primaryOk = await runModel(model, true, true);
+                primaryOk = await runModel(model, true, gatePrimary);
               } catch (error) {
                 console.error("openrouter_failed", String(error));
               }
             } else {
               model = env.PRIMARY_MODEL;
               try {
-                primaryOk = await runModel(model, false, true);
+                primaryOk = await runModel(model, false, gatePrimary);
               } catch {
                 primaryOk = false;
               }

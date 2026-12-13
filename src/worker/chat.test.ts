@@ -97,6 +97,24 @@ test("parses SSE byte streams and skips reasoning tokens", async () => {
   expect(text).toContain('"type":"done"');
 });
 
+test("chat mode streams prose replies without a root", async () => {
+  const testEnv = env();
+  testEnv.AI.run = vi.fn(async () => (async function* () {
+    yield { response: "Gerald builds generative UI sites." };
+  })());
+  const response = await worker.fetch(
+    new Request("https://worker.example/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: origin, "CF-Connecting-IP": "203.0.113.11" },
+      body: JSON.stringify({ mode: "chat", messages: [{ role: "user", content: "What does he do?" }] }),
+    }),
+    testEnv,
+  );
+  const text = await response.text();
+  expect(text).toContain("Gerald builds generative UI sites.");
+  expect(text).toContain('"type":"done"');
+});
+
 test("returns 429 when the build day limit is spent", async () => {
   const kv = memoryKv();
   const ipHash = await hashIp("203.0.113.9");

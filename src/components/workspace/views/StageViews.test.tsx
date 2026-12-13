@@ -53,5 +53,5 @@ test("contact form submits to the existing endpoint", async () => {
 test("playground view renders chat interface pre-seeded with mode=explore", () => {
   render(<PlaygroundView />);
   expect(screen.getByRole("heading", { name: /describe it/i })).toBeInTheDocument();
-  expect(screen.getByText(/The chat below is in/i)).toBeInTheDocument();
+  expect(screen.getByText(/One conversation, two jobs/i)).toBeInTheDocument();
 });

@@ -2,7 +2,7 @@
 import { expect, test } from "vitest";
 import {
   BUILD_DASHBOARD_QUESTIONS, BUILD_QUESTIONS, composeBuildBrief, deriveIntake, detectBuildKind,
-  inferArchetype, intakeQuestionFor, isSkipAnswer,
+  inferArchetype, intakeQuestionFor, isPrototypeRequest, isSkipAnswer,
 } from "./buildIntake";
 
 test("intake asks exactly three questions", () => {
@@ -69,6 +69,16 @@ test("deriveIntake resumes a half-finished intake from the transcript", () => {
   expect(deriveIntake(messages)).toEqual({ business: "A coffee roastery in Lisbon", answers: ["Warm and local"], kind: "page" });
   expect(deriveIntake([])).toBeNull();
   expect(deriveIntake([{ role: "user", content: "show sqac" }])).toBeNull();
+});
+
+test("questions never start the intake", () => {
+  expect(isPrototypeRequest("What does Gerald build?")).toBe(false);
+  expect(isPrototypeRequest("Can you build me a landing page?")).toBe(false);
+  expect(isPrototypeRequest("Show me the memory projects")).toBe(false);
+  expect(isPrototypeRequest("Build me a site for a coffee roastery")).toBe(true);
+  expect(isPrototypeRequest("I need a metrics dashboard for my bakery")).toBe(true);
+  expect(isPrototypeRequest("A coffee roastery in Lisbon")).toBe(true);
+  expect(isPrototypeRequest("hello there")).toBe(false);
 });
 
 test("dashboard intent is detected from the business description", () => {

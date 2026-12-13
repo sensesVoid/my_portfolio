@@ -147,7 +147,7 @@ export function OverviewView({ repos }: { repos: Repo[] }) {
           <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-brand-bg/60">Live demo</p>
           <h2 className="mt-3 text-2xl font-medium tracking-tight">Describe a business. Watch a page assemble.</h2>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-brand-bg/70">
-            Switch the chat to Build, describe your company, and answer three quick questions. The stage composes a page concept in a style matched to your answers — no lorem ipsum, no fake testimonials.
+            Describe your company in the chat and answer three quick questions. A page concept appears right in the conversation, styled to your answers — no lorem ipsum, no fake testimonials.
           </p>
         </div>
         <a href="/playground/" className="inline-flex items-center justify-center gap-2 border border-brand-bg/30 px-5 py-2.5 text-sm font-medium text-brand-bg transition-colors hover:border-brand-bg hover:bg-brand-bg hover:text-brand-text">
@@ -404,12 +404,12 @@ export function PlaygroundView() {
   return (
     <div className="space-y-12">
       <section className="max-w-3xl">
-        <p className="eyebrow">Playground · Build mode</p>
+        <p className="eyebrow">Playground · Ask or prototype</p>
         <h1 className="mt-5 text-[clamp(2.2rem,4.4vw,3.6rem)] font-medium leading-[1.02] tracking-[-0.04em]">
           Describe it. <span className="font-serif font-normal italic">Watch it assemble.</span>
         </h1>
         <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-brand-muted">
-          The chat below is in Build mode. Describe your business — name, offer, audience — answer three quick questions about style, goal, and proof, and the stage generates a page concept shaped by your answers.
+          One conversation, two jobs. Ask about Gerald's work and the answers render as interfaces. Describe your business — name, offer, audience — answer three quick questions about style, goal, and proof, and a page concept appears inline in the thread, shaped by your answers.
         </p>
       </section>
 

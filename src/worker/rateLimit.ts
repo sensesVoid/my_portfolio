@@ -4,11 +4,13 @@ export type KVLike = {
   put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
 };
 
-export type Mode = "explore" | "build";
+export type Mode = "chat" | "explore" | "build";
 
 // Demo guardrails, sized so a visitor can explore and iterate on a concept
 // without hitting a wall, while keeping the free Workers AI tier in budget.
+// "chat" is the unified conversation, sized between the two legacy modes.
 const LIMITS = {
+  chat: { hour: 30, day: 100, globalDay: 400 },
   explore: { hour: 30, day: 120, globalDay: 500 },
   build: { hour: 20, day: 60, globalDay: 120 },
 } as const;
