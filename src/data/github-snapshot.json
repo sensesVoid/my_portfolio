@@ -6,12 +6,26 @@
     "language": "Kotlin",
     "stars": 0,
     "forks": 0,
-    "pushedAt": "2026-12-20T08:57:55Z",
+    "pushedAt": "2026-12-26T08:54:58Z",
     "url": "https://github.com/sensesVoid/kalupi",
     "homepage": null,
     "topics": [],
     "license": null,
-    "readmeExcerpt": "<p align=\"center\" <img src=\"docs/branding/logo.png\" alt=\"Kalupi\" width=\"180\" </p <h1 align=\"center\"Kalupi</h1 <p align=\"center\"Bawat piso, may trabaho.</p Kalupi is a Filipino personal-finance app for Android: an envelope budget on top of a plain ledger, built offline-first. Your money is yours - no account, no cloud, no INTERNET permission. What you can do - Track every account in one place - cash, e-wallets, banks and credit cards, with balances derived from what actually happened. - Capture in a couple of taps - expenses, income and transfers, with a category, account, date and note. - Browse your activity - newest first, grouped by day with daily totals, filterable by date, amount, category, account and kind. Edit, delete, and undo a delete. - Give every peso a job - assign money to en"
+    "readmeExcerpt": "<p align=\"center\" <img src=\"docs/branding/logo.png\" alt=\"Kalupi\" width=\"180\" </p <h1 align=\"center\"Kalupi</h1 <p align=\"center\"Bawat piso, may trabaho.</p Kalupi is a Filipino personal-finance app for Android: an envelope budget on top of a plain ledger, built offline-first. Your money is yours - no account and no cloud. Core features work offline. The app uses the internet only when you turn on an optional feature that needs it: the AI assistant (with your own API key) or market prices. What you can do - Track every account in one place - cash, e-wallets, banks and credit cards, with balances derived from what actually happened. - Capture in a couple of taps - expenses, income and transfers, with a category, account, date and note. - Browse your activity - newest first, grouped by day wit"
+  },
+  {
+    "slug": "my_portfolio",
+    "name": "my_portfolio",
+    "description": null,
+    "language": "TypeScript",
+    "stars": 0,
+    "forks": 0,
+    "pushedAt": "2026-12-21T14:38:48Z",
+    "url": "https://github.com/sensesVoid/my_portfolio",
+    "homepage": "https://myportfolio-senses-void.vercel.app",
+    "topics": [],
+    "license": null,
+    "readmeExcerpt": null
   },
   {
     "slug": "cubicsheet",
@@ -26,20 +40,6 @@
     "topics": [],
     "license": null,
     "readmeExcerpt": "cubicsheet Bit-exact bf16 MoE weight container — research concluded (2026-12-16). Cubicsheet stores an MoE model's weights as expert-major planes (experts on the Z axis, one byte per weight cell): each cell holds sign + 7-bit mantissa, while the exponent stream is LZMA-coded separately. A trailing manifest with per-plane CRC32 gives random access per expert, so active experts can be paged into a byte-bounded cache without ever materializing all weights. It was built to answer one question: can bf16 weights be stored smaller than bf16 with zero loss, in a layout that supports expert paging? The short answer is yes — with measured limits, and with a clear price for exactness. TL;DR - Lossless cubicsheet works: Granite 3.1 1B-A400M converts from 2.669 GB bf16 to 1.811 GB (10.855 bits/weight, "
-  },
-  {
-    "slug": "my_portfolio",
-    "name": "my_portfolio",
-    "description": null,
-    "language": "TypeScript",
-    "stars": 0,
-    "forks": 0,
-    "pushedAt": "2026-12-15T01:01:17Z",
-    "url": "https://github.com/sensesVoid/my_portfolio",
-    "homepage": "https://myportfolio-senses-void.vercel.app",
-    "topics": [],
-    "license": null,
-    "readmeExcerpt": null
   },
   {
     "slug": "sqac",
